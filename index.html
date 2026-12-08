@@ -34,10 +34,10 @@ main{max-width:980px;margin:0 auto;padding:14px}
 .card b{display:block;line-height:1.25}
 .card span{color:var(--mute);font-size:13px}
 .pic{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
-.art{aspect-ratio:4/3;display:grid;place-items:center;font-size:56px;position:relative}
-.art.big{font-size:80px}
+.art{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
+.art svg{width:100%;height:100%;display:block}
 .empty{text-align:center;color:var(--mute);padding:48px 16px}
-.empty .art{width:120px;margin:0 auto 12px;border-radius:50%;aspect-ratio:1;font-size:56px;background:var(--buoy)}
+.empty .art{width:120px;margin:0 auto 12px;border-radius:50%;aspect-ratio:1;background:var(--buoy);overflow:hidden}
 #fab{position:fixed;right:max(18px,calc(50% - 470px));bottom:calc(env(safe-area-inset-bottom) + 20px);background:var(--coral);color:#fff;border:0;border-radius:99px;padding:15px 22px;font-weight:800;font-size:17px;box-shadow:0 6px 0 #D9564A}
 #fab:active{transform:translateY(3px);box-shadow:0 3px 0 #D9564A}
 #banner{display:none;background:var(--buoy);color:var(--navy);padding:10px 16px;text-align:center;font-weight:700;cursor:pointer}
@@ -95,7 +95,7 @@ textarea{min-height:92px;resize:vertical}
   <label for="fFile">Foto (opsional)</label>
   <input id="fFile" type="file" accept="image/*">
   <img id="prev" alt="">
-  <p class="note" id="photoNote">Tanpa foto, aplikasi memasang gambar lucu otomatis.</p>
+  <p class="note" id="photoNote">Foto tampil di halaman detail resep. Di daftar resep selalu tampil gambar kartun otomatis.</p>
   <div class="btns"><button class="b" id="fRm" style="display:none">Hapus foto</button><button class="b" id="fCancel">Batal</button><button class="b p" id="fSave">Simpan</button></div>
 </div></div>
 
@@ -151,16 +151,60 @@ const dbPut = (r) => tx('readwrite', (s) => s.put(r));
 const dbDel = (id) => tx('readwrite', (s) => s.delete(id));
 const dbReplace = (list) => tx('readwrite', (s) => { s.clear(); list.forEach((x) => s.put(x)); });
 
-/* ---------- Gambar lucu otomatis ---------- */
-const EM = [['nasi|goreng','🍳'],['mie|mi |bakmi|pasta|spaghetti','🍜'],['sup|soto|sop|kuah','🍲'],['ayam|bebek','🍗'],['ikan|udang|seafood|cumi','🐟'],['kue|cake|roti|brownies|donat|kukis','🧁'],['es |minum|jus|kopi|teh|boba','🧋'],['salad|sayur|tumis','🥗'],['sambal|pedas|balado','🌶️'],['telur|omelet','🥚'],['daging|sapi|rendang|steak','🥩'],['sate','🍢'],['puding|dessert|cokelat|manis','🍮'],['pizza','🍕'],['burger','🍔']];
-const FALL = ['🍙','🥘','🍤','🥟','🍛','🥞','🍩','🥕','🍱','🥐'];
+/* ---------- Gambar kartun otomatis (digambar di dalam aplikasi, tanpa internet) ---------- */
+const NV = '#12394A', CR = '#FFF3DC', BU = '#FFC53D', CO = '#FF7A6B';
+const FACE = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-11" cy="0" r="3.3" fill="${NV}"/><circle cx="11" cy="0" r="3.3" fill="${NV}"/><circle cx="-19" cy="7" r="5" fill="${CO}" opacity=".5"/><circle cx="19" cy="7" r="5" fill="${CO}" opacity=".5"/><path d="M-6 6q6 6 12 0" stroke="${NV}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>`;
+const KINDS = {
+  nasi: `<path d="M100 36q18 0 36 40q14 36 4 48q-4 6-40 6t-40-6q-10-12 4-48q18-40 36-40z" fill="#fff"/><path d="M66 104h68l4 20q-38 9-76 0z" fill="${NV}"/>${FACE(100, 82)}`,
+  mie: `<path d="M126 24L94 66M136 30L104 70" stroke="#C98B4B" stroke-width="4.5" stroke-linecap="round"/><path d="M54 82q6-38 46-38t46 38z" fill="#FFD66B"/><path d="M62 74q10-14 19 0t19 0t19 0t19 0M66 62q9-12 17 0t17 0t17 0" stroke="#E8A92B" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="124" cy="62" r="10" fill="#fff"/><circle cx="124" cy="62" r="5" fill="${BU}"/><path d="M46 80h108a54 50 0 0 1-108 0z" fill="${CO}"/>${FACE(100, 102)}`,
+  sup: `<rect x="34" y="84" width="20" height="11" rx="5.5" fill="${NV}"/><rect x="146" y="84" width="20" height="11" rx="5.5" fill="${NV}"/><path d="M44 72q56-42 112 0z" fill="${BU}"/><circle cx="100" cy="38" r="7" fill="${CO}"/><rect x="48" y="70" width="104" height="58" rx="24" fill="#1E7F8C"/>${FACE(100, 98)}`,
+  ayam: `<path d="M112 96l30 24" stroke="${CR}" stroke-width="10" stroke-linecap="round"/><circle cx="148" cy="118" r="7" fill="${CR}"/><circle cx="138" cy="127" r="7" fill="${CR}"/><ellipse cx="88" cy="70" rx="42" ry="34" fill="#E39A4B" transform="rotate(-20 88 70)"/><path d="M58 52q14-14 34-12" stroke="#F5C27E" stroke-width="5" fill="none" stroke-linecap="round"/>${FACE(84, 74)}`,
+  ikan: `<path d="M142 78l32-26v52z" fill="${CO}"/><path d="M84 50q12-18 32 0z" fill="${CO}"/><ellipse cx="98" cy="80" rx="52" ry="34" fill="#7FD1D6"/><path d="M96 54q-8 26 0 52" stroke="#5CB5BB" stroke-width="3" fill="none" stroke-linecap="round"/>${FACE(80, 82)}`,
+  kue: `<path d="M62 90h76l-10 38H72z" fill="${CO}"/><path d="M84 90l4 38M100 90v38M116 90l-4 38" stroke="#fff" stroke-width="3" opacity=".5"/><path d="M56 92q-8-26 20-28q2-24 24-24t24 24q28 2 20 28z" fill="#FFC1D1"/><circle cx="100" cy="34" r="7" fill="#E5383B"/><path d="M100 28q2-8 8-10" stroke="#3A9D5D" stroke-width="3" fill="none" stroke-linecap="round"/>${FACE(100, 74)}`,
+  minum: `<path d="M118 50L128 16" stroke="${CO}" stroke-width="7" stroke-linecap="round"/><path d="M64 54h72l-8 74H72z" fill="${CR}"/><path d="M67 78h66l-5 50H72z" fill="#D9A066"/><circle cx="82" cy="119" r="5" fill="#4A2F25"/><circle cx="95" cy="121" r="5" fill="#4A2F25"/><circle cx="108" cy="119" r="5" fill="#4A2F25"/><circle cx="120" cy="121" r="5" fill="#4A2F25"/><rect x="58" y="46" width="84" height="11" rx="5.5" fill="${BU}"/>${FACE(100, 98)}`,
+  salad: `<circle cx="68" cy="78" r="17" fill="#7BC86C"/><circle cx="94" cy="66" r="19" fill="#5DB35A"/><circle cx="122" cy="72" r="18" fill="#7BC86C"/><circle cx="142" cy="82" r="12" fill="#5DB35A"/><circle cx="112" cy="56" r="8" fill="${CO}"/><path d="M50 82h100a50 46 0 0 1-100 0z" fill="${BU}"/>${FACE(100, 104)}`,
+  telur: `<path d="M50 80q-6-34 30-38q22-14 42 0q38 6 30 42q-4 32-42 32q-14 12-34 0q-30 0-26-36z" fill="#fff"/><circle cx="100" cy="80" r="28" fill="${BU}"/>${FACE(100, 80, .9)}`,
+  daging: `<path d="M52 84q-4-36 36-40q30-8 56 6q22 12 8 44q-12 30-52 26q-44-2-48-36z" fill="#D9625A"/><path d="M52 84q-4-36 36-40q30-8 56 6q22 12 8 44q-12 30-52 26q-44-2-48-36z" fill="none" stroke="#FFD2C4" stroke-width="4"/><path d="M70 60q14 6 26 0M112 100q10-6 22-2" stroke="#fff" stroke-width="3" opacity=".4" fill="none" stroke-linecap="round"/><circle cx="130" cy="64" r="13" fill="#fff"/><circle cx="130" cy="64" r="5.5" fill="#D9625A"/>${FACE(88, 90)}`,
+  sate: `<path d="M30 80h140" stroke="#C98B4B" stroke-width="5" stroke-linecap="round"/><rect x="44" y="56" width="36" height="48" rx="14" fill="#B8693A"/><rect x="84" y="52" width="36" height="56" rx="15" fill="#D08A4E"/><rect x="124" y="56" width="36" height="48" rx="14" fill="#B8693A"/>${FACE(102, 80, .8)}`,
+  pizza: `<path d="M100 130L46 48q54-24 108 0z" fill="${BU}"/><path d="M46 48q54-24 108 0l-4 12q-50-20-100 0z" fill="#E39A4B"/><circle cx="76" cy="66" r="7" fill="${CO}"/><circle cx="124" cy="66" r="7" fill="${CO}"/><circle cx="100" cy="112" r="5" fill="${CO}"/>${FACE(100, 84, .9)}`,
+  bawang: `<path d="M60 94q6-44 40-44t40 44z" fill="#D9962A"/><g fill="none" stroke="#FFD66B" stroke-width="3"><ellipse cx="84" cy="78" rx="10" ry="5" transform="rotate(-20 84 78)"/><ellipse cx="108" cy="66" rx="10" ry="5" transform="rotate(15 108 66)"/><ellipse cx="124" cy="84" rx="9" ry="4.5" transform="rotate(-10 124 84)"/><ellipse cx="98" cy="86" rx="8" ry="4" transform="rotate(30 98 86)"/><ellipse cx="76" cy="90" rx="7" ry="3.5"/></g><path d="M54 90h92a46 40 0 0 1-92 0z" fill="#1E7F8C"/>${FACE(100, 110, .8)}`,
+  cemilan: `<circle cx="84" cy="34" r="9" fill="#FFD66B" stroke="#E8A92B" stroke-width="2"/><circle cx="114" cy="30" r="9" fill="#FFD66B" stroke="#E8A92B" stroke-width="2"/><path d="M62 38h76l-3 90H65z" fill="${CO}"/><rect x="62" y="38" width="76" height="12" fill="#E5604F"/><rect x="64" y="116" width="72" height="12" fill="#E5604F"/><ellipse cx="100" cy="82" rx="28" ry="26" fill="${CR}"/>${FACE(100, 82, .85)}`,
+  piring: `<path d="M24 66v56M174 66v56" stroke="#9FB6BC" stroke-width="4" stroke-linecap="round"/><ellipse cx="174" cy="58" rx="7" ry="11" fill="#9FB6BC"/><path d="M20 48v18M24 48v18M28 48v18" stroke="#9FB6BC" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="100" cy="104" rx="68" ry="28" fill="#fff"/><ellipse cx="100" cy="102" rx="52" ry="19" fill="none" stroke="#CFE3E0" stroke-width="3"/><circle cx="148" cy="100" r="9" fill="#5DB35A"/><circle cx="157" cy="108" r="7" fill="#7BC86C"/><circle cx="46" cy="102" r="8" fill="${CO}"/><path d="M68 104q2-34 32-34t32 34q-32 12-64 0z" fill="${CR}" stroke="#E8D9B5" stroke-width="3"/>${FACE(100, 90, .8)}`,
+  tahu: `<rect x="56" y="48" width="88" height="80" rx="20" fill="#F0B64A" stroke="#D9962A" stroke-width="4"/><path d="M70 62q10-4 22-2" stroke="#FFE08A" stroke-width="4" fill="none" stroke-linecap="round"/>${FACE(100, 94)}`,
+  bubur: `<path d="M50 82h100a50 46 0 0 1-100 0z" fill="#7FD1D6"/><path d="M54 84q6-30 46-30t46 30z" fill="#FFF8E7"/><g fill="#D9962A"><circle cx="84" cy="68" r="4"/><circle cx="98" cy="60" r="4"/><circle cx="114" cy="68" r="4"/><circle cx="128" cy="76" r="4"/><circle cx="74" cy="78" r="4"/></g><g fill="#5DB35A"><ellipse cx="92" cy="72" rx="5" ry="2.5"/><ellipse cx="108" cy="62" rx="5" ry="2.5"/><ellipse cx="120" cy="78" rx="5" ry="2.5"/></g>${FACE(100, 106, .9)}`,
+  burger: `<path d="M52 72q0-36 48-36t48 36z" fill="#E39A4B"/><g fill="${CR}"><ellipse cx="76" cy="52" rx="4" ry="2" transform="rotate(-25 76 52)"/><ellipse cx="124" cy="52" rx="4" ry="2" transform="rotate(25 124 52)"/><ellipse cx="100" cy="42" rx="4" ry="2"/></g>${FACE(100, 60, .8)}<path d="M50 78q8 8 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#5DB35A" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="52" y="86" width="96" height="16" rx="8" fill="#6B3E2A"/><path d="M52 106h96q0 20-48 20t-48-20z" fill="#E39A4B"/>`,
+  eskrim: `<path d="M76 96h48l-24 38z" fill="#E3A857"/><path d="M88 102l10 22M112 102l-10 22" stroke="#C98B4B" stroke-width="2" opacity=".6"/><circle cx="100" cy="46" r="21" fill="#B8E6D0"/><circle cx="100" cy="25" r="6" fill="#E5383B"/><circle cx="100" cy="76" r="27" fill="#FFC1D1"/><path d="M76 88q-2 12 4 12t4-12z" fill="#FFC1D1"/>${FACE(100, 78, .85)}`,
+  donat: `<mask id="dm"><rect width="200" height="150" fill="#fff"/><circle cx="100" cy="74" r="13" fill="#000"/></mask><g mask="url(#dm)"><circle cx="100" cy="76" r="48" fill="#E3A857"/><circle cx="100" cy="74" r="42" fill="#FF9EC0"/></g><g><rect x="72" y="54" width="7" height="2.6" rx="1.3" fill="#fff" transform="rotate(-30 72 54)"/><rect x="122" y="56" width="7" height="2.6" rx="1.3" fill="${BU}" transform="rotate(30 122 56)"/><rect x="74" y="92" width="7" height="2.6" rx="1.3" fill="#7FD1D6" transform="rotate(20 74 92)"/><rect x="124" y="92" width="7" height="2.6" rx="1.3" fill="#fff" transform="rotate(-20 124 92)"/><rect x="94" y="44" width="7" height="2.6" rx="1.3" fill="#7FD1D6"/><rect x="106" y="100" width="7" height="2.6" rx="1.3" fill="${BU}" transform="rotate(40 106 100)"/></g>${FACE(100, 106, .75)}`,
+  pisang: `<path d="M44 52q8 72 100 60" stroke="#E5A92B" stroke-width="38" fill="none" stroke-linecap="round"/><path d="M44 52q8 72 100 60" stroke="#FFD34E" stroke-width="32" fill="none" stroke-linecap="round"/><circle cx="44" cy="46" r="7" fill="#8A5A2B"/><circle cx="146" cy="112" r="6" fill="#8A5A2B"/><g transform="rotate(28 76 102)">${FACE(76, 102, .75)}</g>`,
+  jagung: `<ellipse cx="100" cy="72" rx="26" ry="50" fill="#FFD34E"/><g fill="#FFE98A"><circle cx="90" cy="38" r="2.4"/><circle cx="100" cy="34" r="2.4"/><circle cx="110" cy="38" r="2.4"/><circle cx="84" cy="50" r="2.4"/><circle cx="116" cy="50" r="2.4"/><circle cx="86" cy="98" r="2.4"/><circle cx="114" cy="98" r="2.4"/><circle cx="100" cy="102" r="2.4"/></g><path d="M100 132q-34-2-36-44q18 16 36 28z" fill="#5DB35A"/><path d="M100 132q34-2 36-44q-18 16-36 28z" fill="#7BC86C"/>${FACE(100, 70, .9)}`,
+  roti: `<path d="M58 54q-18-12 4-24q18-10 38-4q20-6 38 4q22 12 4 24v66q0 8-8 8H66q-8 0-8-8z" fill="#F3C98B" stroke="#D9962A" stroke-width="6" stroke-linejoin="round"/><rect x="84" y="46" width="32" height="14" rx="4" fill="#FFE98A"/>${FACE(100, 92)}`,
+  pangsit: `<path d="M44 98C44 56 70 42 100 42s56 14 56 56c0 20-24 28-56 28S44 118 44 98z" fill="${CR}" stroke="#E8D9B5" stroke-width="3"/><path d="M64 62l4 8M78 54l3 9M92 49l2 9M108 49l-2 9M122 54l-3 9M136 62l-4 8" stroke="#E8D9B5" stroke-width="3" stroke-linecap="round"/>${FACE(100, 92, .9)}`,
+  fries: `<g fill="#FFD34E"><rect x="68" y="40" width="10" height="56" rx="3" transform="rotate(-10 73 68)"/><rect x="80" y="30" width="10" height="64" rx="3" transform="rotate(-4 85 62)"/><rect x="94" y="26" width="10" height="68" rx="3"/><rect x="108" y="32" width="10" height="62" rx="3" transform="rotate(5 113 63)"/><rect x="120" y="42" width="10" height="54" rx="3" transform="rotate(11 125 69)"/></g><path d="M62 84h76l-8 44H70z" fill="${CO}"/>${FACE(100, 106, .8)}`,
+  sambal: `<path d="M52 84h96a48 44 0 0 1-96 0z" fill="${CR}"/><ellipse cx="100" cy="84" rx="48" ry="11" fill="#E5383B"/><path d="M134 48l8-10" stroke="#3A9D5D" stroke-width="4" stroke-linecap="round"/><path d="M86 82q8-38 46-34q-22 6-26 34z" fill="#FF4D4F"/>${FACE(100, 108, .8)}`,
+  puding: `<ellipse cx="100" cy="132" rx="52" ry="8" fill="#fff"/><path d="M58 98C58 62 78 54 100 54s42 8 42 44v20c0 10-20 14-42 14s-42-4-42-14z" fill="#FFD66B"/><path d="M60 84C62 62 80 54 100 54s38 8 40 30q-10 8-20 2q-8 10-20 2q-12 8-20-2q-10 6-20-2z" fill="#B5651D"/><circle cx="100" cy="48" r="6" fill="#E5383B"/>${FACE(100, 106, .85)}`,
+  cangkir: `<path d="M126 74q24 0 24 18t-24 18" stroke="${CO}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M58 62h70v50q0 20-35 20t-35-20z" fill="${CO}"/><ellipse cx="93" cy="62" rx="35" ry="9" fill="#6B3E2A" stroke="${CR}" stroke-width="3"/>${FACE(93, 102)}`
+};
+const KEYS = Object.keys(KINDS);
+const EM = [['bawang goreng|bawang crispy|bawang merah goreng', 'bawang'], ['nasi|nasgor|lontong|onigiri', 'nasi'], ['mie|mi |bakmi|pasta|spaghetti', 'mie'], ['sup|soto|sop|kuah|rawon|gulai', 'sup'], ['bubur|oatmeal', 'bubur'], ['ayam|bebek', 'ayam'], ['ikan|udang|seafood|cumi|lele|kepiting', 'ikan'], ['burger|sandwich', 'burger'], ['pizza', 'pizza'], ['pangsit|dumpling|siomay|dimsum|bakso', 'pangsit'], ['sate', 'sate'], ['daging|sapi|rendang|steak|kambing', 'daging'], ['telur|omelet|dadar', 'telur'], ['tahu|tempe', 'tahu'], ['roti|toast|bread', 'roti'], ['donat|donut', 'donat'], ['es krim|eskrim|ice cream|gelato', 'eskrim'], ['puding|flan|pudding|dessert|cokelat|manis', 'puding'], ['kue|cake|brownies|kukis|cookies|bolu', 'kue'], ['es |minum|jus|boba|smoothie|sirup', 'minum'], ['kopi|teh|wedang|susu', 'cangkir'], ['pisang|banana', 'pisang'], ['jagung|corn', 'jagung'], ['kentang|fries|gorengan|perkedel', 'fries'], ['keripik|kripik|snack|cemilan|camilan|kerupuk', 'cemilan'], ['salad|sayur|tumis|lalapan|capcay', 'salad'], ['sambal|pedas|balado|cabai|cabe', 'sambal'], ['bawang', 'bawang'], ['utama|lauk|makan siang|makan malam|hidangan|masakan', 'piring']];
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+// Hiasan kecil (bintang, uap, gelembung, hati, kilau) berbeda tiap resep
+const DECO = [
+  (x, y) => `<path d="M${x} ${y - 8}l2.4 5.6 6 .6-4.5 4 1.4 6-5.3-3.2-5.3 3.2 1.4-6-4.5-4 6-.6z" fill="#fff" opacity=".85"/>`,
+  (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="#fff" stroke-width="2.4" opacity=".85"/>`,
+  (x, y) => `<path d="M${x} ${y + 8}q-6-5 0-9t0-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  (x, y) => `<path d="M${x} ${y + 6}l-7-7a4.2 4.2 0 0 1 7-5 4.2 4.2 0 0 1 7 5z" fill="#fff" opacity=".8"/>`,
+  (x, y) => `<path d="M${x} ${y - 7}v14M${x - 7} ${y}h14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+  (x, y) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" opacity=".8"/>`
+];
+const SPOTS = [[26, 28], [172, 30], [24, 112], [178, 108], [150, 18], [46, 54], [160, 62]];
 function art(r, big) {
-  const text = (r.title + ' ' + (r.cat || '')).toLowerCase(), h = hash(r.title) % 360;
+  const text = (r.title + ' ' + (r.cat || '')).toLowerCase(), hs = hash(r.title), h = hs % 360;
   const m = EM.find(([re]) => new RegExp(re).test(text));
-  const e = m ? m[1] : FALL[hash(r.title) % FALL.length];
-  return `<div class="art${big ? ' big' : ''}" style="background:linear-gradient(135deg,hsl(${h} 85% 90%),hsl(${(h + 50) % 360} 80% 78%))">${e}</div>`;
+  const kind = m ? m[1] : KEYS[hs % KEYS.length];
+  const deco = [0, 1, 2, 3].map((i) => { const [x, y] = SPOTS[(hs + i * 3) % SPOTS.length]; return DECO[(hs >>> (i + 1)) % DECO.length](x, y); }).join('');
+  return `<div class="art${big ? ' big' : ''}" style="background:linear-gradient(135deg,hsl(${h} 85% 90%),hsl(${(h + 50) % 360} 80% 78%))"><svg viewBox="0 0 200 150" aria-hidden="true">${deco}<ellipse cx="100" cy="136" rx="48" ry="5" fill="#12394A" opacity=".1"/>${KINDS[kind]}</svg></div>`;
 }
+// Daftar selalu pakai gambar kartun; foto (kalau ada) tampil di halaman detail resep.
 const pic = (r, big) => r.photo ? `<img class="pic" src="${r.photo}" alt="">` : art(r, big);
 
 /* ---------- Daftar ---------- */
@@ -174,8 +218,8 @@ function render() {
   $('catList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const list = R.filter((r) => (!cat || r.cat === cat) && words.every((w) => (r.title + ' ' + r.cat + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
-  $('grid').innerHTML = list.length ? list.map((r) => `<button class="card" data-id="${r.id}">${pic(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
-    : `<div class="empty" style="grid-column:1/-1"><div class="art">🍲</div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
+  $('grid').innerHTML = list.length ? list.map((r) => `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
+    : `<div class="empty" style="grid-column:1/-1"><div class="art"><svg viewBox="0 0 200 150" aria-hidden="true">${KINDS.sup}</svg></div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
 }
 $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; render(); } };
 $('grid').onclick = (e) => { const b = e.target.closest('.card'); if (b) openDetail(b.dataset.id); };

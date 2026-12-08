@@ -1,7 +1,7 @@
 # PelabuhanRasa: Catatan Resep Masakan
 by afh_dayitakama © 2026
 
-Aplikasi web (PWA) untuk mencatat resep: kategori, foto (atau gambar lucu otomatis), pencarian,
+Aplikasi web (PWA) untuk mencatat resep: kategori, foto, gambar kartun otomatis, pencarian,
 backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama) dan di laptop lewat browser.
 
 ## Isi folder
@@ -37,13 +37,22 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - **Laptop**: buka alamat yang sama di Chrome/Edge/Safari. Di Chrome/Edge ada ikon Install di kolom alamat.
 
 ### D. Pakai
-- **Resep baru**: isi nama, kategori, bahan, langkah (satu per baris). Foto opsional; kalau kosong dipasang gambar lucu otomatis.
+- **Resep baru**: isi nama, kategori, bahan, langkah (satu per baris). Foto opsional dan hanya tampil di halaman detail; di daftar resep selalu tampil gambar kartun otomatis (dipilih dari kata di nama/kategori).
 - **Backup**: ⚙️ → Backup sekarang (pertama kali akan diminta login Google dan centang izin Drive). Setelah itu backup otomatis tiap ada perubahan.
+- **Unduh resep**: ⚙️ → Unduh semua resep (Excel) atau (Word). Excel: satu baris per resep; Word: dikelompokkan per kategori.
 - **Pulihkan** (HP/laptop baru): buka aplikasi → ⚙️ → Pulihkan dari Google Drive.
 - Tanpa Google: ⚙️ → Ekspor / Impor file `.json`.
+- **Unduh semua resep**: ⚙️ → Excel (.xls) atau Word (.doc), tanpa foto; bisa dipakai tanpa internet.
+- **Email akun Google** yang tersambung tampil di halaman utama dan di Pengaturan; tombol "Keluar dari akun Google" memutuskan sambungan.
 
 ## Catatan teknis
 - Data lokal ada di IndexedDB per perangkat/browser; HP dan laptop tidak sinkron otomatis, tapi bisa saling pulihkan lewat backup.
 - Foto dikecilkan maks. 1000 px (JPEG 75%). File backup: `pelabuhanrasa-backup.json`. Izin Google hanya `drive.file`.
-- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v2`).
+- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v5`).
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
+
+## Riwayat versi
+- 1.3.0: tambah 16 gambar kartun (bawang goreng, cemilan, piring makanan utama, tahu/tempe, bubur, burger, es krim, donat, pisang, jagung, roti, pangsit, kentang goreng, sambal, puding, kopi/teh). Total 28 jenis.
+- 1.2.0: daftar resep memakai gambar kartun buatan sendiri (28 jenis, tanpa internet); foto tetap opsional dan tampil di halaman detail.
+- 1.1.0: unduh semua resep ke Excel dan Word, tampilan email akun Google, tombol keluar akun.
+- 1.0.0: versi pertama.
