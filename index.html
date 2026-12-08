@@ -23,7 +23,11 @@ header .sp{flex:1}
 button{font:inherit;cursor:pointer}
 .ib{background:#ffffff1f;border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px}
 main{max-width:980px;margin:0 auto;padding:14px}
-#q{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff}
+#bar{display:flex;gap:8px;align-items:center}
+#vw{display:flex;flex:none;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+#vw button{border:0;background:#fff;color:var(--mute);width:44px;height:44px;font-size:20px}
+#vw button.on{background:var(--sea);color:#fff}
+#q{flex:1;min-width:0;padding:13px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff}
 #q:focus,input:focus,textarea:focus,select:focus{outline:3px solid var(--buoy);border-color:var(--sea)}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
 .chip{flex:none;border:2px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;border-radius:99px}
@@ -33,6 +37,12 @@ main{max-width:980px;margin:0 auto;padding:14px}
 .card .t{padding:10px 12px 12px}
 .card b{display:block;line-height:1.25}
 .card span{color:var(--mute);font-size:13px}
+.card .sn{display:none}
+#grid.list{grid-template-columns:1fr;gap:10px}
+#grid.list .card{display:flex;align-items:center;gap:12px;padding:8px}
+#grid.list .art,#grid.list .pic{width:104px;flex:none;border-radius:14px;overflow:hidden}
+#grid.list .card .t{padding:2px 6px 2px 0;min-width:0;flex:1}
+#grid.list .card .sn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:13px;margin-top:3px}
 .pic{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
 .art{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
 .art svg{width:100%;height:100%;display:block}
@@ -75,7 +85,7 @@ textarea{min-height:92px;resize:vertical}
 <div id="banner">Ada resep yang belum dibackup. Ketuk untuk backup ke Google Drive.</div>
 <main>
   <div id="acct" class="note" style="display:none;margin:0 0 8px"></div>
-  <input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…">
+  <div id="bar"><input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…"><div id="vw" role="group" aria-label="Tampilan"><button id="vGrid" aria-label="Tampilan ikon" title="Ikon">▦</button><button id="vList" aria-label="Tampilan daftar detail" title="Daftar detail">☰</button></div></div>
   <div id="chips"></div>
   <div id="grid"></div>
 </main>
@@ -211,18 +221,22 @@ const pic = (r, big) => r.photo ? `<img class="pic" src="${r.photo}" alt="">` : 
 let R = [], cat = '', query = '';
 function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), ms); }
 async function load() { R = (await dbAll()).sort((a, b) => b.updated - a.updated); render(); }
+let view = store.get('view', 'grid');
 function render() {
+  $('grid').classList.toggle('list', view === 'list'); $('vGrid').classList.toggle('on', view !== 'list'); $('vList').classList.toggle('on', view === 'list');
   const cats = [...new Set(R.map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   if (cat && !cats.includes(cat)) cat = '';
   $('chips').innerHTML = ['', ...cats].map((c) => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c || 'Semua')}</button>`).join('');
   $('catList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const list = R.filter((r) => (!cat || r.cat === cat) && words.every((w) => (r.title + ' ' + r.cat + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
-  $('grid').innerHTML = list.length ? list.map((r) => `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
+  $('grid').innerHTML = list.length ? list.map((r) => `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span><small class="sn">${esc(lines(r.ing).slice(0, 4).join(', '))}</small></div></button>`).join('')
     : `<div class="empty" style="grid-column:1/-1"><div class="art"><svg viewBox="0 0 200 150" aria-hidden="true">${KINDS.sup}</svg></div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
 }
 $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; render(); } };
 $('grid').onclick = (e) => { const b = e.target.closest('.card'); if (b) openDetail(b.dataset.id); };
+$('vGrid').onclick = () => { view = 'grid'; store.set('view', view); render(); };
+$('vList').onclick = () => { view = 'list'; store.set('view', view); render(); };
 $('q').oninput = (e) => { query = e.target.value; render(); };
 
 /* ---------- Jendela ---------- */
