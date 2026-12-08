@@ -37,12 +37,9 @@ main{max-width:980px;margin:0 auto;padding:14px}
 .card .t{padding:10px 12px 12px}
 .card b{display:block;line-height:1.25}
 .card span{color:var(--mute);font-size:13px}
-.card .sn{display:none}
 #grid.list{grid-template-columns:1fr;gap:10px}
-#grid.list .card{display:flex;align-items:center;gap:12px;padding:8px}
-#grid.list .art,#grid.list .pic{width:104px;flex:none;border-radius:14px;overflow:hidden}
-#grid.list .card .t{padding:2px 6px 2px 0;min-width:0;flex:1}
-#grid.list .card .sn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute);font-size:13px;margin-top:3px}
+#grid.list .card{display:block;padding:12px 16px}
+#grid.list .card .t{padding:0}
 .pic{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
 .art{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
 .art svg{width:100%;height:100%;display:block}
@@ -230,7 +227,9 @@ function render() {
   $('catList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const list = R.filter((r) => (!cat || r.cat === cat) && words.every((w) => (r.title + ' ' + r.cat + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
-  $('grid').innerHTML = list.length ? list.map((r) => `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span><small class="sn">${esc(lines(r.ing).slice(0, 4).join(', '))}</small></div></button>`).join('')
+  $('grid').innerHTML = list.length ? list.map((r) => view === 'list'
+    ? `<button class="card" data-id="${r.id}"><div class="t"><b>${esc(r.title)}</b>${r.cat ? `<span>${esc(r.cat)}</span>` : ''}</div></button>`
+    : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
     : `<div class="empty" style="grid-column:1/-1"><div class="art"><svg viewBox="0 0 200 150" aria-hidden="true">${KINDS.sup}</svg></div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
 }
 $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; render(); } };
