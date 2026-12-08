@@ -74,6 +74,7 @@ textarea{min-height:92px;resize:vertical}
 </header>
 <div id="banner">Ada resep yang belum dibackup. Ketuk untuk backup ke Google Drive.</div>
 <main>
+  <div id="acct" class="note" style="display:none;margin:0 0 8px"></div>
   <input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…">
   <div id="chips"></div>
   <div id="grid"></div>
@@ -107,8 +108,11 @@ textarea{min-height:92px;resize:vertical}
   <div id="driveStatus" class="note"></div>
   <button class="b w" id="bBackup">☁️ Backup sekarang ke Google Drive</button>
   <button class="b w" id="bRestore">⬇️ Pulihkan dari Google Drive</button>
-  <button class="b w" id="bExport">📤 Ekspor ke file</button>
+  <button class="b w" id="bXls">📊 Unduh semua resep (Excel)</button>
+  <button class="b w" id="bDoc">📝 Unduh semua resep (Word)</button>
+  <button class="b w" id="bExport">📤 Ekspor cadangan (.json)</button>
   <button class="b w" id="bImport">📥 Impor dari file</button>
+  <button class="b w d" id="bOut" style="display:none">Keluar dari akun Google</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
   <p class="note">Alamat aplikasi: <span id="appUrl"></span></p>
   <div class="btns"><button class="b" id="sClose">Tutup</button></div>
@@ -240,6 +244,7 @@ function startAuth(after, silent) {
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') { toast('Login Google hanya bisa di alamat HTTPS'); return; }
   const state = uid(); store.set('authState', state); store.set('after', after || 'backup'); store.set('silent', !!silent);
   const p = new URLSearchParams({ client_id: clientId(), redirect_uri: appUrl(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state });
+  if (store.get('account')) p.set('login_hint', store.get('account'));
   if (silent) p.set('prompt', 'none');
   location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p;
 }
@@ -260,7 +265,7 @@ async function handleAuth() {
     if (silent) store.set('pause', Date.now() + 36e5); else toast('Login Google gagal atau izin Drive belum dicentang', 5000);
     return;
   }
-  store.set('token', { value: p.get('access_token'), expires: Date.now() + Number(p.get('expires_in') || 3600) * 1000 }); store.set('synced', 1);
+  store.set('token', { value: p.get('access_token'), expires: Date.now() + Number(p.get('expires_in') || 3600) * 1000 }); store.set('synced', 1); await fetchAccount();
   if (after === 'restore') await restore(); else if (!silent || store.get('pending')) await backup(silent);
 }
 async function dfetch(url, opts = {}) {
@@ -318,9 +323,23 @@ async function applyData(d, fromDrive) {
 function setPending(v) { store.set('pending', !!v); $('banner').style.display = v ? 'block' : 'none'; }
 function changed() { setPending(1); clearTimeout(timer); if (tokenValid()) timer = setTimeout(() => backup(true), 4000); }
 $('banner').onclick = () => backup();
+async function fetchAccount() {
+  try {
+    const res = await dfetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+    const u = res.ok ? (await res.json()).user : null;
+    if (u && u.emailAddress) store.set('account', u.emailAddress);
+  } catch {}
+  driveStatus();
+}
+$('bOut').onclick = () => {
+  if (!confirm('Putuskan akun Google dari aplikasi ini? Data resep di perangkat tidak dihapus.')) return;
+  ['token', 'account', 'fileId', 'synced', 'last'].forEach((k) => store.del(k)); driveStatus(); toast('Akun diputuskan');
+};
 function driveStatus() {
-  const l = store.get('last');
-  $('driveStatus').innerHTML = !clientId() ? '⚠️ Client ID Google belum diisi di config.js. Backup ke file tetap bisa dipakai.' : l ? 'Backup terakhir: ' + new Date(l).toLocaleString('id-ID') : 'Belum pernah dibackup ke Google Drive.';
+  const l = store.get('last'), a = store.get('account');
+  $('acct').style.display = a ? 'block' : 'none'; $('acct').textContent = a ? '☁️ Tersambung ke Google: ' + a : '';
+  $('bOut').style.display = a || store.get('synced') ? '' : 'none';
+  $('driveStatus').innerHTML = (a ? `Akun Google: <b>${esc(a)}</b><br>` : 'Akun Google: belum tersambung<br>') + (!clientId() ? '⚠️ Client ID Google belum diisi di config.js. Backup ke file tetap bisa dipakai.' : l ? 'Backup terakhir: ' + new Date(l).toLocaleString('id-ID') : 'Belum pernah dibackup ke Google Drive.');
 }
 
 /* ---------- Pengaturan, ekspor, impor ---------- */
@@ -339,10 +358,41 @@ $('impFile').onchange = async (e) => {
   e.target.value = '';
 };
 
+/* ---------- Unduh Excel / Word ---------- */
+function dl(name, mime, html) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type: mime }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const sorted = () => [...R].sort((a, b) => (a.cat || '~').localeCompare(b.cat || '~') || a.title.localeCompare(b.title));
+const stamp = () => new Date().toISOString().slice(0, 10);
+const cell = (v) => esc(v).replace(/\n/g, '<br style="mso-data-placement:same-cell">');
+$('bXls').onclick = () => {
+  if (!R.length) { toast('Belum ada resep untuk diunduh'); return; }
+  const head = ['Nama resep', 'Kategori', 'Waktu (menit)', 'Porsi', 'Bahan', 'Langkah', 'Catatan'];
+  const rows = sorted().map((r) => '<tr>' + [r.title, r.cat, r.time, r.serv, r.ing, r.steps, r.note].map((v) => `<td style="vertical-align:top">${cell(v)}</td>`).join('') + '</tr>').join('');
+  dl(`pelabuhanrasa-resep-${stamp()}.xls`, 'application/vnd.ms-excel', `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>${head.map((h) => `<th style="background:#1E7F8C;color:#fff">${h}</th>`).join('')}</tr>${rows}</table></body></html>`);
+  toast('Excel diunduh ✓');
+};
+$('bDoc').onclick = () => {
+  if (!R.length) { toast('Belum ada resep untuk diunduh'); return; }
+  let last = null, out = '';
+  sorted().forEach((r) => {
+    const c = r.cat || 'Tanpa kategori';
+    if (c !== last) { out += `<h1 style="color:#1E7F8C;page-break-before:${last ? 'always' : 'auto'}">${esc(c)}</h1>`; last = c; }
+    out += `<h2>${esc(r.title)}</h2><p style="color:#666">${esc([r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' | '))}</p>`
+      + (lines(r.ing).length ? `<h3>Bahan</h3><ul>${lines(r.ing).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+      + (lines(r.steps).length ? `<h3>Langkah</h3><ol>${lines(r.steps).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '')
+      + (r.note ? `<p><i>Catatan: ${esc(r.note)}</i></p>` : '') + '<hr>';
+  });
+  dl(`pelabuhanrasa-resep-${stamp()}.doc`, 'application/msword', `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Calibri,sans-serif}</style></head><body><h1 style="font-size:28pt">PelabuhanRasa</h1><p>Kumpulan resep, diunduh ${stamp()}</p>${out}</body></html>`);
+  toast('Word diunduh ✓');
+};
+
 /* ---------- Mulai ---------- */
 (async () => {
-  await load(); setPending(store.get('pending'));
+  await load(); setPending(store.get('pending')); driveStatus();
   await handleAuth();
+  if (tokenValid() && !store.get('account')) fetchAccount();
   if (store.get('pending') && tokenValid()) backup(true); else if (store.get('pending')) maybeAuto();
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
