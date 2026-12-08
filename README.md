@@ -49,10 +49,11 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 ## Catatan teknis
 - Data lokal ada di IndexedDB per perangkat/browser; HP dan laptop tidak sinkron otomatis, tapi bisa saling pulihkan lewat backup.
 - Foto dikecilkan maks. 1000 px (JPEG 75%). File backup: `pelabuhanrasa-backup.json`. Izin Google hanya `drive.file`.
-- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v7`).
+- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v8`).
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.5.0: kolom baru "Untuk" (Dewasa / Anak-Anak / Dewasa + Anak) di form resep, dengan tombol saring di halaman utama; tampil di daftar, detail, dan unduhan Excel/Word. Kategori lama tetap bebas diisi.
 - 1.4.0: tombol tampilan di samping kolom cari: Ikon (kartu bergambar kartun) atau Daftar (baris ke bawah dengan gambar kartun kecil, nama resep, dan kategori, tanpa bahan).
 - 1.3.0: tambah 16 gambar kartun (bawang goreng, cemilan, piring makanan utama, tahu/tempe, bubur, burger, es krim, donat, pisang, jagung, roti, pangsit, kentang goreng, sambal, puding, kopi/teh). Total 28 jenis.
 - 1.2.0: daftar resep memakai gambar kartun buatan sendiri (28 jenis, tanpa internet); foto tetap opsional dan tampil di halaman detail.

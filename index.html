@@ -29,6 +29,7 @@ main{max-width:980px;margin:0 auto;padding:14px}
 #vw button.on{background:var(--sea);color:#fff}
 #q{flex:1;min-width:0;padding:13px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff}
 #q:focus,input:focus,textarea:focus,select:focus{outline:3px solid var(--buoy);border-color:var(--sea)}
+#audChips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
 .chip{flex:none;border:2px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;border-radius:99px}
 .chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
@@ -85,6 +86,7 @@ textarea{min-height:92px;resize:vertical}
 <main>
   <div id="acct" class="note" style="display:none;margin:0 0 8px"></div>
   <div id="bar"><input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…"><div id="vw" role="group" aria-label="Tampilan"><button id="vGrid" aria-label="Tampilan ikon" title="Ikon">▦</button><button id="vList" aria-label="Tampilan daftar baris" title="Daftar baris">☰</button></div></div>
+  <div id="audChips" class="chips2"></div>
   <div id="chips"></div>
   <div id="grid"></div>
 </main>
@@ -96,6 +98,7 @@ textarea{min-height:92px;resize:vertical}
   <h2 id="fTitle">Resep baru</h2>
   <label for="fName">Nama resep</label><input id="fName" maxlength="80">
   <label for="fCat">Kategori</label><input id="fCat" list="catList" placeholder="Contoh: Sarapan, Kue, Sup"><datalist id="catList"></datalist>
+  <label for="fAud">Untuk</label><select id="fAud"><option value="">Belum dipilih</option><option>Dewasa</option><option>Anak-Anak</option><option>Dewasa + Anak</option></select>
   <div class="row"><div><label for="fTime">Waktu (menit)</label><input id="fTime" type="number" min="0" inputmode="numeric"></div>
   <div><label for="fServ">Porsi</label><input id="fServ" type="number" min="0" inputmode="numeric"></div></div>
   <label for="fIng">Bahan (satu per baris)</label><textarea id="fIng"></textarea>
@@ -217,7 +220,8 @@ function art(r, big) {
 const pic = (r, big) => r.photo ? `<img class="pic" src="${r.photo}" alt="">` : art(r, big);
 
 /* ---------- Daftar ---------- */
-let R = [], cat = '', query = '';
+let R = [], cat = '', aud = '', query = '';
+const AUDS = ['Dewasa', 'Anak-Anak', 'Dewasa + Anak'];
 function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), ms); }
 async function load() { R = (await dbAll()).sort((a, b) => b.updated - a.updated); render(); }
 let view = store.get('view', 'grid');
@@ -227,13 +231,15 @@ function render() {
   if (cat && !cats.includes(cat)) cat = '';
   $('chips').innerHTML = ['', ...cats].map((c) => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c || 'Semua')}</button>`).join('');
   $('catList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
+  $('audChips').innerHTML = ['', ...AUDS].map((a) => `<button class="chip${a === aud ? ' on' : ''}" data-a="${esc(a)}">${esc(a || 'Semua usia')}</button>`).join('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = R.filter((r) => (!cat || r.cat === cat) && words.every((w) => (r.title + ' ' + r.cat + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
+  const list = R.filter((r) => (!cat || r.cat === cat) && (!aud || r.aud === aud) && words.every((w) => (r.title + ' ' + r.cat + ' ' + (r.aud || '') + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
   $('grid').innerHTML = list.length ? list.map((r) => view === 'list'
-    ? `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b>${r.cat ? `<span>${esc(r.cat)}</span>` : ''}</div></button>`
-    : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
+    ? `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b>${r.cat ? `<span>${esc([r.cat, r.aud].filter(Boolean).join(' • '))}</span>` : (r.aud ? `<span>${esc(r.aud)}</span>` : '')}</div></button>`
+    : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.aud, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
     : `<div class="empty" style="grid-column:1/-1"><div class="art"><svg viewBox="0 0 200 150" aria-hidden="true">${KINDS.sup}</svg></div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
 }
+$('audChips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { aud = b.dataset.a; render(); } };
 $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; render(); } };
 $('grid').onclick = (e) => { const b = e.target.closest('.card'); if (b) openDetail(b.dataset.id); };
 $('vGrid').onclick = () => { view = 'grid'; store.set('view', view); render(); };
@@ -248,7 +254,7 @@ const lines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boo
 function openDetail(id) {
   const r = R.find((x) => x.id === id); if (!r) return;
   $('det').innerHTML = `<div class="dh">${pic(r, true)}</div><h2>${esc(r.title)}</h2>
-  <div class="meta">${r.cat ? `<span>${esc(r.cat)}</span>` : ''}${r.time ? `<span>⏱ ${r.time} menit</span>` : ''}${r.serv ? `<span>🍽 ${r.serv} porsi</span>` : ''}</div>
+  <div class="meta">${r.cat ? `<span>${esc(r.cat)}</span>` : ''}${r.aud ? `<span>👤 ${esc(r.aud)}</span>` : ''}${r.time ? `<span>⏱ ${r.time} menit</span>` : ''}${r.serv ? `<span>🍽 ${r.serv} porsi</span>` : ''}</div>
   ${lines(r.ing).length ? `<h3>Bahan</h3><ul>${lines(r.ing).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   ${lines(r.steps).length ? `<h3>Langkah</h3><ol>${lines(r.steps).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
   ${r.note ? `<h3>Catatan</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p>` : ''}
@@ -266,7 +272,7 @@ function setPhoto(p) { photo = p || ''; $('prev').style.display = photo ? 'block
 function openForm(id) {
   editId = id || null; const r = R.find((x) => x.id === id) || {};
   $('fTitle').textContent = id ? 'Ubah resep' : 'Resep baru';
-  $('fName').value = r.title || ''; $('fCat').value = r.cat || ''; $('fTime').value = r.time || ''; $('fServ').value = r.serv || '';
+  $('fName').value = r.title || ''; $('fCat').value = r.cat || ''; $('fAud').value = r.aud || ''; $('fTime').value = r.time || ''; $('fServ').value = r.serv || '';
   $('fIng').value = r.ing || ''; $('fSteps').value = r.steps || ''; $('fNote').value = r.note || ''; $('fFile').value = '';
   setPhoto(r.photo); show('ovForm'); if (!id) $('fName').focus();
 }
@@ -288,7 +294,7 @@ $('fSave').onclick = async () => {
   const title = $('fName').value.trim();
   if (!title) { toast('Nama resep wajib diisi'); $('fName').focus(); return; }
   const old = R.find((x) => x.id === editId);
-  await dbPut({ id: editId || uid(), title, cat: $('fCat').value.trim(), time: $('fTime').value, serv: $('fServ').value, ing: $('fIng').value, steps: $('fSteps').value, note: $('fNote').value.trim(), photo, created: old ? old.created : Date.now(), updated: Date.now() });
+  await dbPut({ id: editId || uid(), title, cat: $('fCat').value.trim(), aud: $('fAud').value, time: $('fTime').value, serv: $('fServ').value, ing: $('fIng').value, steps: $('fSteps').value, note: $('fNote').value.trim(), photo, created: old ? old.created : Date.now(), updated: Date.now() });
   hide('ovForm'); await load(); changed(); toast('Resep tersimpan');
 };
 
@@ -427,8 +433,8 @@ const stamp = () => new Date().toISOString().slice(0, 10);
 const cell = (v) => esc(v).replace(/\n/g, '<br style="mso-data-placement:same-cell">');
 $('bXls').onclick = () => {
   if (!R.length) { toast('Belum ada resep untuk diunduh'); return; }
-  const head = ['Nama resep', 'Kategori', 'Waktu (menit)', 'Porsi', 'Bahan', 'Langkah', 'Catatan'];
-  const rows = sorted().map((r) => '<tr>' + [r.title, r.cat, r.time, r.serv, r.ing, r.steps, r.note].map((v) => `<td style="vertical-align:top">${cell(v)}</td>`).join('') + '</tr>').join('');
+  const head = ['Nama resep', 'Kategori', 'Untuk', 'Waktu (menit)', 'Porsi', 'Bahan', 'Langkah', 'Catatan'];
+  const rows = sorted().map((r) => '<tr>' + [r.title, r.cat, r.aud, r.time, r.serv, r.ing, r.steps, r.note].map((v) => `<td style="vertical-align:top">${cell(v)}</td>`).join('') + '</tr>').join('');
   dl(`pelabuhanrasa-resep-${stamp()}.xls`, 'application/vnd.ms-excel', `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>${head.map((h) => `<th style="background:#1E7F8C;color:#fff">${h}</th>`).join('')}</tr>${rows}</table></body></html>`);
   toast('Excel diunduh ✓');
 };
@@ -438,7 +444,7 @@ $('bDoc').onclick = () => {
   sorted().forEach((r) => {
     const c = r.cat || 'Tanpa kategori';
     if (c !== last) { out += `<h1 style="color:#1E7F8C;page-break-before:${last ? 'always' : 'auto'}">${esc(c)}</h1>`; last = c; }
-    out += `<h2>${esc(r.title)}</h2><p style="color:#666">${esc([r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' | '))}</p>`
+    out += `<h2>${esc(r.title)}</h2><p style="color:#666">${esc([r.aud, r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' | '))}</p>`
       + (lines(r.ing).length ? `<h3>Bahan</h3><ul>${lines(r.ing).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
       + (lines(r.steps).length ? `<h3>Langkah</h3><ol>${lines(r.steps).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '')
       + (r.note ? `<p><i>Catatan: ${esc(r.note)}</i></p>` : '') + '<hr>';
