@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>PelabuhanRasa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12394A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PelabuhanRasa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--navy:#12394A;--sea:#1E7F8C;--foam:#EAF5F3;--buoy:#FFC53D;--coral:#FF7A6B;--ink:#12303B;--mute:#5D7A83;--line:#CFE3E0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--foam);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;padding-bottom:96px}
+header{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 18px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header img{width:44px;height:44px;border-radius:12px}
+header h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+header small{color:var(--buoy);font-size:12px}
+header .sp{flex:1}
+button{font:inherit;cursor:pointer}
+.ib{background:#ffffff1f;border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:20px}
+main{max-width:980px;margin:0 auto;padding:14px}
+#q{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff}
+#q:focus,input:focus,textarea:focus,select:focus{outline:3px solid var(--buoy);border-color:var(--sea)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--line);background:#fff;color:var(--ink);padding:6px 14px;border-radius:99px}
+.chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:0 2px 0 var(--line);border:0;text-align:left;padding:0}
+.card .t{padding:10px 12px 12px}
+.card b{display:block;line-height:1.25}
+.card span{color:var(--mute);font-size:13px}
+.pic{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
+.art{aspect-ratio:4/3;display:grid;place-items:center;font-size:56px;position:relative}
+.art.big{font-size:80px}
+.empty{text-align:center;color:var(--mute);padding:48px 16px}
+.empty .art{width:120px;margin:0 auto 12px;border-radius:50%;aspect-ratio:1;font-size:56px;background:var(--buoy)}
+#fab{position:fixed;right:max(18px,calc(50% - 470px));bottom:calc(env(safe-area-inset-bottom) + 20px);background:var(--coral);color:#fff;border:0;border-radius:99px;padding:15px 22px;font-weight:800;font-size:17px;box-shadow:0 6px 0 #D9564A}
+#fab:active{transform:translateY(3px);box-shadow:0 3px 0 #D9564A}
+#banner{display:none;background:var(--buoy);color:var(--navy);padding:10px 16px;text-align:center;font-weight:700;cursor:pointer}
+.ov{position:fixed;inset:0;background:#12394A99;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.show{display:flex}
+.sheet{background:var(--foam);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{margin:0 0 12px;font-size:21px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+textarea{min-height:92px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1}
+.btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.b{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.b.p{background:var(--sea);border-color:var(--sea);color:#fff}
+.b.d{color:#C0392B}
+.b.w{width:100%;margin-top:8px;text-align:left}
+.dh{border-radius:16px;overflow:hidden;margin-bottom:12px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.meta span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-size:13px}
+.sheet h3{margin:16px 0 6px;font-size:16px;color:var(--sea)}
+.sheet ul,.sheet ol{margin:0;padding-left:22px}.sheet li{margin:5px 0}
+.note{color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:40;max-width:90%;text-align:center}
+#prev{max-width:100%;border-radius:12px;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-192.png" alt="">
+  <div><h1>PelabuhanRasa</h1><small>by afh_dayitakama © 2026</small></div>
+  <div class="sp"></div>
+  <button class="ib" id="btnSet" aria-label="Pengaturan">⚙️</button>
+</header>
+<div id="banner">Ada resep yang belum dibackup. Ketuk untuk backup ke Google Drive.</div>
+<main>
+  <input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…">
+  <div id="chips"></div>
+  <div id="grid"></div>
+</main>
+<button id="fab">＋ Resep baru</button>
+<div id="toast"></div>
+
+<!-- Form -->
+<div class="ov" id="ovForm"><div class="sheet">
+  <h2 id="fTitle">Resep baru</h2>
+  <label for="fName">Nama resep</label><input id="fName" maxlength="80">
+  <label for="fCat">Kategori</label><input id="fCat" list="catList" placeholder="Contoh: Sarapan, Kue, Sup"><datalist id="catList"></datalist>
+  <div class="row"><div><label for="fTime">Waktu (menit)</label><input id="fTime" type="number" min="0" inputmode="numeric"></div>
+  <div><label for="fServ">Porsi</label><input id="fServ" type="number" min="0" inputmode="numeric"></div></div>
+  <label for="fIng">Bahan (satu per baris)</label><textarea id="fIng"></textarea>
+  <label for="fSteps">Langkah (satu per baris)</label><textarea id="fSteps"></textarea>
+  <label for="fNote">Catatan</label><textarea id="fNote" style="min-height:60px"></textarea>
+  <label for="fFile">Foto (opsional)</label>
+  <input id="fFile" type="file" accept="image/*">
+  <img id="prev" alt="">
+  <p class="note" id="photoNote">Tanpa foto, aplikasi memasang gambar lucu otomatis.</p>
+  <div class="btns"><button class="b" id="fRm" style="display:none">Hapus foto</button><button class="b" id="fCancel">Batal</button><button class="b p" id="fSave">Simpan</button></div>
+</div></div>
+
+<!-- Detail -->
+<div class="ov" id="ovDet"><div class="sheet" id="det"></div></div>
+
+<!-- Pengaturan -->
+<div class="ov" id="ovSet"><div class="sheet">
+  <h2>Pengaturan</h2>
+  <div id="driveStatus" class="note"></div>
+  <button class="b w" id="bBackup">☁️ Backup sekarang ke Google Drive</button>
+  <button class="b w" id="bRestore">⬇️ Pulihkan dari Google Drive</button>
+  <button class="b w" id="bExport">📤 Ekspor ke file</button>
+  <button class="b w" id="bImport">📥 Impor dari file</button>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
+  <p class="note">Alamat aplikasi: <span id="appUrl"></span></p>
+  <div class="btns"><button class="b" id="sClose">Tutup</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const BACKUP_FILENAME = 'pelabuhanrasa-backup.json';
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+/* ---------- Penyimpanan kecil (pengaturan) ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pr_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('pr_' + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem('pr_' + k); } catch {} }
+};
+
+/* ---------- IndexedDB (resep + foto) ---------- */
+const dbp = new Promise((res, rej) => {
+  const r = indexedDB.open('pelabuhanrasa', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('r', { keyPath: 'id' });
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const tx = async (mode, fn) => {
+  const d = await dbp;
+  return new Promise((res, rej) => {
+    const t = d.transaction('r', mode); const q = fn(t.objectStore('r'));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+  });
+};
+const dbAll = () => tx('readonly', (s) => s.getAll());
+const dbPut = (r) => tx('readwrite', (s) => s.put(r));
+const dbDel = (id) => tx('readwrite', (s) => s.delete(id));
+const dbReplace = (list) => tx('readwrite', (s) => { s.clear(); list.forEach((x) => s.put(x)); });
+
+/* ---------- Gambar lucu otomatis ---------- */
+const EM = [['nasi|goreng','🍳'],['mie|mi |bakmi|pasta|spaghetti','🍜'],['sup|soto|sop|kuah','🍲'],['ayam|bebek','🍗'],['ikan|udang|seafood|cumi','🐟'],['kue|cake|roti|brownies|donat|kukis','🧁'],['es |minum|jus|kopi|teh|boba','🧋'],['salad|sayur|tumis','🥗'],['sambal|pedas|balado','🌶️'],['telur|omelet','🥚'],['daging|sapi|rendang|steak','🥩'],['sate','🍢'],['puding|dessert|cokelat|manis','🍮'],['pizza','🍕'],['burger','🍔']];
+const FALL = ['🍙','🥘','🍤','🥟','🍛','🥞','🍩','🥕','🍱','🥐'];
+const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+function art(r, big) {
+  const text = (r.title + ' ' + (r.cat || '')).toLowerCase(), h = hash(r.title) % 360;
+  const m = EM.find(([re]) => new RegExp(re).test(text));
+  const e = m ? m[1] : FALL[hash(r.title) % FALL.length];
+  return `<div class="art${big ? ' big' : ''}" style="background:linear-gradient(135deg,hsl(${h} 85% 90%),hsl(${(h + 50) % 360} 80% 78%))">${e}</div>`;
+}
+const pic = (r, big) => r.photo ? `<img class="pic" src="${r.photo}" alt="">` : art(r, big);
+
+/* ---------- Daftar ---------- */
+let R = [], cat = '', query = '';
+function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), ms); }
+async function load() { R = (await dbAll()).sort((a, b) => b.updated - a.updated); render(); }
+function render() {
+  const cats = [...new Set(R.map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (cat && !cats.includes(cat)) cat = '';
+  $('chips').innerHTML = ['', ...cats].map((c) => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c || 'Semua')}</button>`).join('');
+  $('catList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = R.filter((r) => (!cat || r.cat === cat) && words.every((w) => (r.title + ' ' + r.cat + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
+  $('grid').innerHTML = list.length ? list.map((r) => `<button class="card" data-id="${r.id}">${pic(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.time ? r.time + ' mnt' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
+    : `<div class="empty" style="grid-column:1/-1"><div class="art">🍲</div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
+}
+$('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; render(); } };
+$('grid').onclick = (e) => { const b = e.target.closest('.card'); if (b) openDetail(b.dataset.id); };
+$('q').oninput = (e) => { query = e.target.value; render(); };
+
+/* ---------- Jendela ---------- */
+const show = (id) => $(id).classList.add('show'), hide = (id) => $(id).classList.remove('show');
+document.querySelectorAll('.ov').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o && o.id !== 'ovForm') o.classList.remove('show'); }));
+const lines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
+
+function openDetail(id) {
+  const r = R.find((x) => x.id === id); if (!r) return;
+  $('det').innerHTML = `<div class="dh">${pic(r, true)}</div><h2>${esc(r.title)}</h2>
+  <div class="meta">${r.cat ? `<span>${esc(r.cat)}</span>` : ''}${r.time ? `<span>⏱ ${r.time} menit</span>` : ''}${r.serv ? `<span>🍽 ${r.serv} porsi</span>` : ''}</div>
+  ${lines(r.ing).length ? `<h3>Bahan</h3><ul>${lines(r.ing).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  ${lines(r.steps).length ? `<h3>Langkah</h3><ol>${lines(r.steps).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+  ${r.note ? `<h3>Catatan</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p>` : ''}
+  <p class="note" style="margin-top:14px">Diperbarui ${new Date(r.updated).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+  <div class="btns"><button class="b" id="dClose">Tutup</button><button class="b d" id="dDel">Hapus</button><button class="b p" id="dEdit">Ubah</button></div>`;
+  $('dClose').onclick = () => hide('ovDet');
+  $('dEdit').onclick = () => { hide('ovDet'); openForm(id); };
+  $('dDel').onclick = async () => { if (!confirm(`Hapus resep “${r.title}”?`)) return; await dbDel(id); hide('ovDet'); await load(); changed(); toast('Resep dihapus'); };
+  show('ovDet');
+}
+
+/* ---------- Form ---------- */
+let editId = null, photo = '';
+function setPhoto(p) { photo = p || ''; $('prev').style.display = photo ? 'block' : 'none'; $('prev').src = photo; $('fRm').style.display = photo ? '' : 'none'; }
+function openForm(id) {
+  editId = id || null; const r = R.find((x) => x.id === id) || {};
+  $('fTitle').textContent = id ? 'Ubah resep' : 'Resep baru';
+  $('fName').value = r.title || ''; $('fCat').value = r.cat || ''; $('fTime').value = r.time || ''; $('fServ').value = r.serv || '';
+  $('fIng').value = r.ing || ''; $('fSteps').value = r.steps || ''; $('fNote').value = r.note || ''; $('fFile').value = '';
+  setPhoto(r.photo); show('ovForm'); if (!id) $('fName').focus();
+}
+$('fab').onclick = () => openForm();
+$('fCancel').onclick = () => hide('ovForm');
+$('fRm').onclick = () => { setPhoto(''); $('fFile').value = ''; };
+$('fFile').onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const sc = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    setPhoto(c.toDataURL('image/jpeg', 0.75)); URL.revokeObjectURL(url);
+  };
+  img.onerror = () => toast('Foto tidak bisa dibaca'); img.src = url;
+};
+$('fSave').onclick = async () => {
+  const title = $('fName').value.trim();
+  if (!title) { toast('Nama resep wajib diisi'); $('fName').focus(); return; }
+  const old = R.find((x) => x.id === editId);
+  await dbPut({ id: editId || uid(), title, cat: $('fCat').value.trim(), time: $('fTime').value, serv: $('fServ').value, ing: $('fIng').value, steps: $('fSteps').value, note: $('fNote').value.trim(), photo, created: old ? old.created : Date.now(), updated: Date.now() });
+  hide('ovForm'); await load(); changed(); toast('Resep tersimpan');
+};
+
+/* ---------- Google Drive ---------- */
+const appUrl = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const validId = (s) => (/\.apps\.googleusercontent\.com$/.test(String(s || '').trim()) ? String(s).trim() : '');
+const clientId = () => validId((window.PR_CONFIG || {}).GOOGLE_CLIENT_ID);
+const tokenValid = () => { const t = store.get('token'); return t && t.value && t.expires - 60000 > Date.now(); };
+
+function startAuth(after, silent) {
+  if (!clientId()) { toast('Client ID Google belum diisi di config.js', 5000); return; }
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') { toast('Login Google hanya bisa di alamat HTTPS'); return; }
+  const state = uid(); store.set('authState', state); store.set('after', after || 'backup'); store.set('silent', !!silent);
+  const p = new URLSearchParams({ client_id: clientId(), redirect_uri: appUrl(), response_type: 'token', scope: SCOPE, include_granted_scopes: 'true', state });
+  if (silent) p.set('prompt', 'none');
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p;
+}
+function maybeAuto() {
+  if (!clientId() || !store.get('synced') || tokenValid() || navigator.onLine === false) return;
+  if (document.visibilityState === 'hidden' || document.querySelector('.ov.show')) return;
+  const now = Date.now();
+  if ((store.get('pause') || 0) > now || now - (store.get('try') || 0) < 6e5) return;
+  store.set('try', now); startAuth('refresh', true);
+}
+async function handleAuth() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (!p.has('access_token') && !p.has('error')) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  const ok = p.get('state') === store.get('authState'), after = store.get('after', 'backup'), silent = store.get('silent');
+  store.del('authState'); store.del('silent');
+  if (!ok || p.has('error') || !(p.get('scope') || '').includes(SCOPE)) {
+    if (silent) store.set('pause', Date.now() + 36e5); else toast('Login Google gagal atau izin Drive belum dicentang', 5000);
+    return;
+  }
+  store.set('token', { value: p.get('access_token'), expires: Date.now() + Number(p.get('expires_in') || 3600) * 1000 }); store.set('synced', 1);
+  if (after === 'restore') await restore(); else if (!silent || store.get('pending')) await backup(silent);
+}
+async function dfetch(url, opts = {}) {
+  const t = store.get('token');
+  const res = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + t.value } });
+  if (res.status === 401) { store.del('token'); throw new Error('Sesi Google habis, coba lagi'); }
+  return res;
+}
+async function findBackup() {
+  const q = encodeURIComponent(`name='${BACKUP_FILENAME}' and trashed=false`);
+  const res = await dfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime desc&fields=files(id,modifiedTime)&pageSize=5`);
+  if (!res.ok) throw new Error('Gagal mencari backup (' + res.status + ')');
+  return ((await res.json()).files || [])[0] || null;
+}
+async function upload(body) {
+  let id = store.get('fileId'); if (!id) { const f = await findBackup(); if (f) id = f.id; }
+  const H = { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'application/json' };
+  let init;
+  if (id) { init = await dfetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=resumable&fields=id`, { method: 'PATCH', headers: H, body: '{}' }); if (init.status === 404) { store.del('fileId'); id = null; } }
+  if (!id) init = await dfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', { method: 'POST', headers: H, body: JSON.stringify({ name: BACKUP_FILENAME, mimeType: 'application/json' }) });
+  if (!init.ok) throw new Error('Gagal memulai upload (' + init.status + ')');
+  const url = init.headers.get('Location'); if (!url) throw new Error('Alamat upload tidak diterima');
+  const put = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
+  if (!put.ok) throw new Error('Upload gagal (' + put.status + ')');
+  store.set('fileId', (await put.json()).id);
+}
+const payload = () => JSON.stringify({ app: 'pelabuhanrasa', version: 1, exportedAt: new Date().toISOString(), recipes: R });
+let running = false, timer;
+async function backup(silent) {
+  if (!tokenValid()) { if (silent) { setPending(1); maybeAuto(); } else startAuth('backup'); return; }
+  if (!R.length && !store.get('last')) { toast('Belum ada resep di HP ini, backup dibatalkan supaya backup lama aman', 5000); return; }
+  if (running) return; running = true;
+  try {
+    if (!silent) toast('Backup ke Google Drive…', 10000);
+    await upload(payload()); store.set('last', Date.now()); setPending(0); driveStatus();
+    toast('Backup berhasil ✓');
+  } catch (e) { setPending(1); toast(e.message, 5000); } finally { running = false; }
+}
+async function restore() {
+  if (!tokenValid()) { startAuth('restore'); return; }
+  try {
+    toast('Mencari backup…', 10000);
+    const f = await findBackup(); if (!f) { toast('Belum ada backup di Google Drive', 4000); return; }
+    const res = await dfetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`);
+    if (!res.ok) throw new Error('Gagal mengunduh backup');
+    await applyData(await res.json(), true); store.set('fileId', f.id); store.set('last', Date.now()); setPending(0); driveStatus();
+  } catch (e) { toast(e.message, 5000); }
+}
+async function applyData(d, fromDrive) {
+  if (!d || d.app !== 'pelabuhanrasa' || !Array.isArray(d.recipes)) { toast('File ini bukan backup PelabuhanRasa', 4000); return; }
+  const warn = store.get('pending') ? '\n\nPerhatian: ada perubahan di HP yang belum dibackup dan akan hilang.' : '';
+  if (!confirm(`Pulihkan ${d.recipes.length} resep? Semua resep di HP ini akan diganti.` + warn)) return;
+  await dbReplace(d.recipes); await load(); toast(`${d.recipes.length} resep dipulihkan ✓`);
+}
+function setPending(v) { store.set('pending', !!v); $('banner').style.display = v ? 'block' : 'none'; }
+function changed() { setPending(1); clearTimeout(timer); if (tokenValid()) timer = setTimeout(() => backup(true), 4000); }
+$('banner').onclick = () => backup();
+function driveStatus() {
+  const l = store.get('last');
+  $('driveStatus').innerHTML = !clientId() ? '⚠️ Client ID Google belum diisi di config.js. Backup ke file tetap bisa dipakai.' : l ? 'Backup terakhir: ' + new Date(l).toLocaleString('id-ID') : 'Belum pernah dibackup ke Google Drive.';
+}
+
+/* ---------- Pengaturan, ekspor, impor ---------- */
+$('btnSet').onclick = () => { driveStatus(); $('appUrl').textContent = appUrl(); show('ovSet'); };
+$('sClose').onclick = () => hide('ovSet');
+$('bBackup').onclick = () => { hide('ovSet'); backup(); };
+$('bRestore').onclick = () => { hide('ovSet'); restore(); };
+$('bExport').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([payload()], { type: 'application/json' }));
+  a.download = BACKUP_FILENAME; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('bImport').onclick = () => $('impFile').click();
+$('impFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { hide('ovSet'); await applyData(JSON.parse(await f.text())); changed(); } catch { toast('File tidak bisa dibaca', 4000); }
+  e.target.value = '';
+};
+
+/* ---------- Mulai ---------- */
+(async () => {
+  await load(); setPending(store.get('pending'));
+  await handleAuth();
+  if (store.get('pending') && tokenValid()) backup(true); else if (store.get('pending')) maybeAuto();
+})();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

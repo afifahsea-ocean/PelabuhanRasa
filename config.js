@@ -1,0 +1,5 @@
+// Tempel Client ID Google di antara dua tanda kutip. Client ID bukan rahasia.
+// Contoh: '123456789012-abc123def456.apps.googleusercontent.com'
+window.PR_CONFIG = {
+  GOOGLE_CLIENT_ID: ''
+};

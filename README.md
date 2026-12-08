@@ -1,0 +1,49 @@
+# PelabuhanRasa: Catatan Resep Masakan
+by afh_dayitakama © 2026
+
+Aplikasi web (PWA) untuk mencatat resep: kategori, foto (atau gambar lucu otomatis), pencarian,
+backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama) dan di laptop lewat browser.
+
+## Isi folder
+| File | Fungsi |
+|---|---|
+| index.html | Seluruh aplikasi |
+| config.js | Tempat Client ID Google (satu-satunya yang diisi sendiri) |
+| manifest.webmanifest | Info aplikasi untuk Layar Utama |
+| sw.js | Agar tetap bisa dibuka tanpa internet |
+| icon-180/192/512.png | Ikon |
+
+## Langkah pemasangan
+
+### A. Taruh di GitHub Pages
+1. Buka github.com, login, klik **New repository**. Nama: `pelabuhanrasa`, pilih **Public**, klik Create.
+2. Klik **uploading an existing file**, tarik semua file di folder ini, klik **Commit changes**.
+3. Buka **Settings → Pages**. Di "Branch" pilih `main` dan folder `/ (root)`, klik **Save**.
+4. Tunggu 1-2 menit. Alamat aplikasi: `https://USERNAME.github.io/pelabuhanrasa/`
+
+### B. Buat Client ID Google (untuk backup)
+1. Buka console.cloud.google.com, buat **New Project** (nama bebas).
+2. **APIs & Services → Library**, cari **Google Drive API**, klik **Enable**.
+3. **APIs & Services → OAuth consent screen**: pilih External, isi nama aplikasi dan email, simpan. Di **Test users** tambahkan emailmu sendiri.
+4. **Credentials → Create credentials → OAuth client ID**, jenis **Web application**.
+   - Authorized JavaScript origins: `https://USERNAME.github.io`
+   - Authorized redirect URIs: `https://USERNAME.github.io/pelabuhanrasa/` (garis miring di akhir wajib)
+5. Salin **Client ID** (berakhiran `.apps.googleusercontent.com`).
+6. Di GitHub, buka `config.js` → ikon pensil → tempel di antara tanda kutip → **Commit changes**.
+
+### C. Pasang di HP dan laptop
+- **iPhone**: buka alamat aplikasi di Safari → Bagikan → **Tambahkan ke Layar Utama**.
+- **Android**: Chrome → menu ⋮ → **Instal aplikasi**.
+- **Laptop**: buka alamat yang sama di Chrome/Edge/Safari. Di Chrome/Edge ada ikon Install di kolom alamat.
+
+### D. Pakai
+- **Resep baru**: isi nama, kategori, bahan, langkah (satu per baris). Foto opsional; kalau kosong dipasang gambar lucu otomatis.
+- **Backup**: ⚙️ → Backup sekarang (pertama kali akan diminta login Google dan centang izin Drive). Setelah itu backup otomatis tiap ada perubahan.
+- **Pulihkan** (HP/laptop baru): buka aplikasi → ⚙️ → Pulihkan dari Google Drive.
+- Tanpa Google: ⚙️ → Ekspor / Impor file `.json`.
+
+## Catatan teknis
+- Data lokal ada di IndexedDB per perangkat/browser; HP dan laptop tidak sinkron otomatis, tapi bisa saling pulihkan lewat backup.
+- Foto dikecilkan maks. 1000 px (JPEG 75%). File backup: `pelabuhanrasa-backup.json`. Izin Google hanya `drive.file`.
+- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v2`).
+- Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
