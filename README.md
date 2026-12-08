@@ -49,10 +49,11 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 ## Catatan teknis
 - Data lokal ada di IndexedDB per perangkat/browser; HP dan laptop tidak sinkron otomatis, tapi bisa saling pulihkan lewat backup.
 - Foto dikecilkan maks. 1000 px (JPEG 75%). File backup: `pelabuhanrasa-backup.json`. Izin Google hanya `drive.file`.
-- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v9`).
+- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v10`).
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.5.2: resep bertanda "Dewasa + Anak" otomatis ikut muncul saat tombol Dewasa atau Anak-Anak diklik.
 - 1.5.1: di halaman utama hanya tombol "Untuk" yang tampil dulu; deretan kategori muncul setelah salah satunya diklik (berisi kategori milik pilihan itu saja).
 - 1.5.0: kolom baru "Untuk" (Dewasa / Anak-Anak / Dewasa + Anak) di form resep, dengan tombol saring di halaman utama; tampil di daftar, detail, dan unduhan Excel/Word. Kategori lama tetap bebas diisi.
 - 1.4.0: tombol tampilan di samping kolom cari: Ikon (kartu bergambar kartun) atau Daftar (baris ke bawah dengan gambar kartun kecil, nama resep, dan kategori, tanpa bahan).
