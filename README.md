@@ -37,7 +37,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - **Laptop**: buka alamat yang sama di Chrome/Edge/Safari. Di Chrome/Edge ada ikon Install di kolom alamat.
 
 ### D. Pakai
-- **Tampilan**: di samping kolom cari ada tombol ▦ (ikon) dan ☰ (daftar detail). Pilihan diingat di perangkat itu.
+- **Tampilan**: di samping kolom cari ada tombol ▦ (ikon) dan ☰ (daftar baris: gambar kartun kecil, nama, dan kategori saja, tanpa bahan). Pilihan diingat di perangkat itu.
 - **Resep baru**: isi nama, kategori, bahan, langkah (satu per baris). Foto opsional dan hanya tampil di halaman detail; di daftar resep selalu tampil gambar kartun otomatis (dipilih dari kata di nama/kategori).
 - **Backup**: ⚙️ → Backup sekarang (pertama kali akan diminta login Google dan centang izin Drive). Setelah itu backup otomatis tiap ada perubahan.
 - **Unduh resep**: ⚙️ → Unduh semua resep (Excel) atau (Word). Excel: satu baris per resep; Word: dikelompokkan per kategori.
@@ -53,8 +53,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
-- 1.4.0: tombol tampilan di samping kolom cari: Ikon (kartu bergambar kartun) atau Daftar (baris ke bawah, hanya nama resep dan kategori, tanpa bahan).
-- 1.4.0: pilihan tampilan di halaman utama: Ikon (kotak) atau Daftar detail (baris ke bawah, ada bahan singkat, waktu, porsi). Pilihan diingat.
+- 1.4.0: tombol tampilan di samping kolom cari: Ikon (kartu bergambar kartun) atau Daftar (baris ke bawah dengan gambar kartun kecil, nama resep, dan kategori, tanpa bahan).
 - 1.3.0: tambah 16 gambar kartun (bawang goreng, cemilan, piring makanan utama, tahu/tempe, bubur, burger, es krim, donat, pisang, jagung, roti, pangsit, kentang goreng, sambal, puding, kopi/teh). Total 28 jenis.
 - 1.2.0: daftar resep memakai gambar kartun buatan sendiri (28 jenis, tanpa internet); foto tetap opsional dan tampil di halaman detail.
 - 1.1.0: unduh semua resep ke Excel dan Word, tampilan email akun Google, tombol keluar akun.
