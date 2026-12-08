@@ -227,10 +227,12 @@ async function load() { R = (await dbAll()).sort((a, b) => b.updated - a.updated
 let view = store.get('view', 'grid');
 function render() {
   $('grid').classList.toggle('list', view === 'list'); $('vGrid').classList.toggle('on', view !== 'list'); $('vList').classList.toggle('on', view === 'list');
-  const cats = [...new Set(R.map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const allCats = [...new Set(R.map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const cats = aud ? [...new Set(R.filter((r) => r.aud === aud).map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
   if (cat && !cats.includes(cat)) cat = '';
+  $('chips').style.display = aud ? '' : 'none';
   $('chips').innerHTML = ['', ...cats].map((c) => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c || 'Semua')}</button>`).join('');
-  $('catList').innerHTML = cats.map((c) => `<option value="${esc(c)}">`).join('');
+  $('catList').innerHTML = allCats.map((c) => `<option value="${esc(c)}">`).join('');
   $('audChips').innerHTML = ['', ...AUDS].map((a) => `<button class="chip${a === aud ? ' on' : ''}" data-a="${esc(a)}">${esc(a || 'Semua usia')}</button>`).join('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const list = R.filter((r) => (!cat || r.cat === cat) && (!aud || r.aud === aud) && words.every((w) => (r.title + ' ' + r.cat + ' ' + (r.aud || '') + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
@@ -239,7 +241,7 @@ function render() {
     : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.aud, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
     : `<div class="empty" style="grid-column:1/-1"><div class="art"><svg viewBox="0 0 200 150" aria-hidden="true">${KINDS.sup}</svg></div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
 }
-$('audChips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { aud = b.dataset.a; render(); } };
+$('audChips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { aud = b.dataset.a; cat = ''; render(); } };
 $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat = b.dataset.c; render(); } };
 $('grid').onclick = (e) => { const b = e.target.closest('.card'); if (b) openDetail(b.dataset.id); };
 $('vGrid').onclick = () => { view = 'grid'; store.set('view', view); render(); };
