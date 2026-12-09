@@ -222,20 +222,22 @@ const pic = (r, big) => r.photo ? `<img class="pic" src="${r.photo}" alt="">` : 
 /* ---------- Daftar ---------- */
 let R = [], cat = '', aud = '', query = '';
 const AUDS = ['Dewasa', 'Anak-Anak', 'Dewasa + Anak'];
+// Resep "Dewasa + Anak" ikut muncul di pilihan Dewasa dan Anak-Anak
+const audOk = (r, a) => !a || r.aud === a || (r.aud === 'Dewasa + Anak' && (a === 'Dewasa' || a === 'Anak-Anak'));
 function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), ms); }
 async function load() { R = (await dbAll()).sort((a, b) => b.updated - a.updated); render(); }
 let view = store.get('view', 'grid');
 function render() {
   $('grid').classList.toggle('list', view === 'list'); $('vGrid').classList.toggle('on', view !== 'list'); $('vList').classList.toggle('on', view === 'list');
   const allCats = [...new Set(R.map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const cats = aud ? [...new Set(R.filter((r) => r.aud === aud).map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
+  const cats = aud ? [...new Set(R.filter((r) => audOk(r, aud)).map((r) => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b)) : [];
   if (cat && !cats.includes(cat)) cat = '';
   $('chips').style.display = aud ? '' : 'none';
   $('chips').innerHTML = ['', ...cats].map((c) => `<button class="chip${c === cat ? ' on' : ''}" data-c="${esc(c)}">${esc(c || 'Semua')}</button>`).join('');
   $('catList').innerHTML = allCats.map((c) => `<option value="${esc(c)}">`).join('');
   $('audChips').innerHTML = ['', ...AUDS].map((a) => `<button class="chip${a === aud ? ' on' : ''}" data-a="${esc(a)}">${esc(a || 'Semua usia')}</button>`).join('');
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const list = R.filter((r) => (!cat || r.cat === cat) && (!aud || r.aud === aud) && words.every((w) => (r.title + ' ' + r.cat + ' ' + (r.aud || '') + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
+  const list = R.filter((r) => (!cat || r.cat === cat) && audOk(r, aud) && words.every((w) => (r.title + ' ' + r.cat + ' ' + (r.aud || '') + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
   $('grid').innerHTML = list.length ? list.map((r) => view === 'list'
     ? `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b>${r.cat ? `<span>${esc([r.cat, r.aud].filter(Boolean).join(' • '))}</span>` : (r.aud ? `<span>${esc(r.aud)}</span>` : '')}</div></button>`
     : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.cat, r.aud, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')

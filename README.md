@@ -53,6 +53,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.5.2: resep bertanda "Dewasa + Anak" otomatis ikut tampil saat memilih Dewasa maupun Anak-Anak (termasuk kategorinya).
 - 1.5.2: resep bertanda "Dewasa + Anak" otomatis ikut muncul saat tombol Dewasa atau Anak-Anak diklik.
 - 1.5.1: di halaman utama hanya tombol "Untuk" yang tampil dulu; deretan kategori muncul setelah salah satunya diklik (berisi kategori milik pilihan itu saja).
 - 1.5.0: kolom baru "Untuk" (Dewasa / Anak-Anak / Dewasa + Anak) di form resep, dengan tombol saring di halaman utama; tampil di daftar, detail, dan unduhan Excel/Word. Kategori lama tetap bebas diisi.
