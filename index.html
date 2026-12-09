@@ -67,6 +67,29 @@ textarea{min-height:92px;resize:vertical}
 .b.p{background:var(--sea);border-color:var(--sea);color:#fff}
 .b.d{color:#C0392B}
 .b.w{width:100%;margin-top:8px;text-align:left}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.shead h2{margin:0}
+.xb{width:34px;height:34px;border-radius:50%;border:0;background:#ffffffd9;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+.xb .i{width:18px;height:18px}
+.acctcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:6px}
+.acctcard b{color:var(--ink);font-weight:700}
+.glab{font-size:12px;font-weight:700;color:var(--mute);margin:16px 0 6px 4px}
+.grp{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.grp .row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:#fff;padding:11px 14px;text-align:left;color:var(--ink)}
+.grp .row+.row{border-top:1.5px solid var(--line)}
+.grp .row .i:first-child{color:var(--sea)}.grp .row .i:last-child{color:var(--mute);width:16px;height:16px}
+.grp .row span{flex:1;display:flex;flex-direction:column;font-weight:700;font-size:15px}.grp .row small{font-weight:400;font-size:12px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font-weight:700;font-size:15px;color:var(--ink);text-align:left}
+.tile .i{color:var(--sea)}
+.out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;border:0;background:none;color:#C0392B;font-weight:700;padding:8px}
+.grp .row:active,.tile:active{background:var(--foam)}
+#det .dh{position:relative}#det .dh .xb{position:absolute;top:8px;right:8px}
+.dbar{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--line)}
+.dbar .sp{flex:1}
+.sb{display:flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:11px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:14px}
+.sb .i{width:17px;height:17px}.sb.p{background:var(--sea);border-color:var(--sea);color:#fff}
+.sb.del{width:36px;padding:0;justify-content:center;color:#C0392B}
 .dh{border-radius:16px;overflow:hidden;margin-bottom:12px}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
 .meta span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-size:13px}
@@ -120,18 +143,20 @@ textarea{min-height:92px;resize:vertical}
 
 <!-- Pengaturan -->
 <div class="ov" id="ovSet"><div class="sheet">
-  <h2>Pengaturan</h2>
-  <div id="driveStatus" class="note"></div>
-  <button class="b w" id="bBackup">☁️ Backup sekarang ke Google Drive</button>
-  <button class="b w" id="bRestore">⬇️ Pulihkan dari Google Drive</button>
-  <button class="b w" id="bXls">📊 Unduh semua resep (Excel)</button>
-  <button class="b w" id="bDoc">📝 Unduh semua resep (Word)</button>
-  <button class="b w" id="bExport">📤 Ekspor cadangan (.json)</button>
-  <button class="b w" id="bImport">📥 Impor dari file</button>
-  <button class="b w d" id="bOut" style="display:none">Keluar dari akun Google</button>
+  <div class="shead"><h2>Pengaturan</h2><button class="xb" id="sClose" aria-label="Tutup" style="background:#fff;border:1.5px solid var(--line)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div>
+  <div id="driveStatus" class="acctcard"></div>
+  <div class="glab">Cadangan di Google Drive</div>
+  <div class="grp">
+    <button class="row" id="bBackup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M9 15l3-3l3 3"/><path d="M12 12v9"/></svg><span>Backup sekarang<small>Otomatis tiap ada perubahan</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+    <button class="row" id="bRestore"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.6 4.4 0 0 1 0-9 5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M9 18l3 3l3-3"/><path d="M12 12v9"/></svg><span>Pulihkan dari Google Drive</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button>
+  </div>
+  <div class="glab">Unduh semua resep</div>
+  <div class="two"><button class="tile" id="bXls"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M8 11h8v7h-8z"/><path d="M8 15h8"/><path d="M11 11v7"/></svg>Excel</button><button class="tile" id="bDoc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 12l1 5l2-4l2 4l1-5"/></svg>Word</button></div>
+  <div class="glab">File cadangan (tanpa Google)</div>
+  <div class="two"><button class="tile" id="bExport"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M11.5 21h-4.5a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v5m-5 6h7m-3-3l3 3l-3 3"/></svg>Ekspor</button><button class="tile" id="bImport"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 13v-8a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2h-5.5m-9.5-2h7m-3-3l3 3l-3 3"/></svg>Impor</button></div>
+  <button class="out" id="bOut" style="display:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3"/><path d="M18 15l3-3"/></svg>Keluar dari akun Google</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
-  <p class="note">Alamat aplikasi: <span id="appUrl"></span></p>
-  <div class="btns"><button class="b" id="sClose">Tutup</button></div>
+  <p class="note" style="margin:14px 4px 0">Alamat aplikasi: <span id="appUrl"></span></p>
 </div></div>
 
 <script src="config.js"></script>
@@ -274,13 +299,13 @@ const listWord = (s) => groups(s).map((g) => (g.head ? `<p style="margin:6pt 0 2
 
 function openDetail(id) {
   const r = R.find((x) => x.id === id); if (!r) return;
-  $('det').innerHTML = `<div class="dh">${pic(r, true)}</div><h2>${esc(r.title)}</h2><div class="by">by.afh-nfs</div>
+  $('det').innerHTML = `<div class="dh">${pic(r, true)}<button class="xb" id="dClose" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><h2>${esc(r.title)}</h2><div class="by">by.afh-nfs</div>
   <div class="meta">${r.cat ? `<span>${esc(r.cat)}</span>` : ''}${r.aud ? `<span>👤 ${esc(r.aud)}</span>` : ''}${r.time ? `<span>⏱ ${r.time} menit</span>` : ''}${r.serv ? `<span>🍽 ${r.serv} porsi</span>` : ''}</div>
   ${groups(r.ing).length ? `<h3>Bahan</h3>${listHtml(r.ing)}` : ''}
   ${groups(r.steps).length ? `<h3>Langkah</h3>${listHtml(r.steps)}` : ''}
   ${r.note ? `<h3>Catatan</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p>` : ''}
   <p class="note" style="margin-top:14px">Diperbarui ${new Date(r.updated).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}<br><i>@dayitakama-chendayu</i></p>
-  <div class="btns"><button class="b" id="dClose">Tutup</button><button class="b" id="dImg">🖼 Unduh gambar</button><button class="b d" id="dDel">Hapus</button><button class="b p" id="dEdit">Ubah</button></div>`;
+  <div class="dbar"><button class="sb del" id="dDel" aria-label="Hapus resep"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg></button><span class="sp"></span><button class="sb" id="dImg"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 8h.01"/><path d="M12.5 21h-6.5a3 3 0 0 1-3-3v-12a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8"/><path d="M3 16l5-5c.928-.893 2.072-.893 3 0l4 4"/><path d="M19 16v6"/><path d="M22 19l-3 3l-3-3"/></svg>Gambar</button><button class="sb p" id="dEdit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg>Ubah</button></div>`;
   $('dClose').onclick = () => hide('ovDet');
   $('dImg').onclick = () => saveImage(r);
   $('dEdit').onclick = () => { hide('ovDet'); openForm(id); };

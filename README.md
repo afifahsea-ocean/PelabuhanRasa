@@ -50,10 +50,11 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 ## Catatan teknis
 - Data lokal ada di IndexedDB per perangkat/browser; HP dan laptop tidak sinkron otomatis, tapi bisa saling pulihkan lewat backup.
 - Foto dikecilkan maks. 1000 px (JPEG 75%). File backup: `pelabuhanrasa-backup.json`. Izin Google hanya `drive.file`.
-- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v14`).
+- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v15`).
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.10.0: Pengaturan dirapikan dan dikelompokkan (Cadangan Google Drive, Unduh semua resep, File cadangan, Keluar akun) dengan ikon garis; di halaman resep tombol Tutup jadi X di pojok gambar, Hapus jadi ikon tempat sampah, dan tombol Gambar/Ubah dibuat lebih kecil. Data tidak diubah.
 - 1.9.0: tulisan di bawah judul resep menjadi "by.afh-nfs"; di bawah "Diperbarui (tanggal)" ditambah "@dayitakama-chendayu" (miring), juga di bagian bawah gambar unduhan.
 - 1.8.0: Bahan dan Langkah bernomor otomatis (tidak perlu mengetik nomor). Baris yang diakhiri titik dua (:) jadi sub-judul (mis. "Bahan utama:", "Bahan tambahan:") dan nomor mulai dari 1 lagi di bawahnya. Berlaku di halaman detail, unduhan gambar, dan unduhan Word. Data lama tidak diubah.
 - 1.7.0: tombol "Unduh gambar" di halaman detail resep: resep disimpan sebagai gambar PNG (judul, foto/gambar kartun, bahan, langkah, catatan). Di HP, gambar bisa langsung dibagikan/disimpan ke Foto. Tulisan "by.afh" di unduhan Word dibuat lebih jelas.
