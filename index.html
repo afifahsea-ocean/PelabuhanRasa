@@ -243,8 +243,8 @@ function render() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const list = R.filter((r) => (!cat || r.cat === cat) && audOk(r, aud) && words.every((w) => (r.title + ' ' + r.cat + ' ' + (r.aud || '') + ' ' + r.ing + ' ' + r.steps + ' ' + r.note).toLowerCase().includes(w)));
   $('grid').innerHTML = list.length ? list.map((r) => view === 'list'
-    ? `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span class="by">by.afh @dayitakama-chendayu</span>${r.cat ? `<span>${esc([r.cat, r.aud].filter(Boolean).join(' • '))}</span>` : (r.aud ? `<span>${esc(r.aud)}</span>` : '')}</div></button>`
-    : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span class="by">by.afh @dayitakama-chendayu</span><span>${esc([r.cat, r.aud, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
+    ? `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span class="by">by.afh-nfs</span>${r.cat ? `<span>${esc([r.cat, r.aud].filter(Boolean).join(' • '))}</span>` : (r.aud ? `<span>${esc(r.aud)}</span>` : '')}</div></button>`
+    : `<button class="card" data-id="${r.id}">${art(r)}<div class="t"><b>${esc(r.title)}</b><span class="by">by.afh-nfs</span><span>${esc([r.cat, r.aud, r.time ? r.time + ' mnt' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' • '))}</span></div></button>`).join('')
     : `<div class="empty" style="grid-column:1/-1"><div class="art"><svg viewBox="0 0 200 150" aria-hidden="true">${KINDS.sup}</svg></div>${R.length ? 'Tidak ada resep yang cocok.' : 'Belum ada resep.<br>Ketuk “Resep baru” untuk mencatat yang pertama.'}</div>`;
 }
 $('audChips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { aud = b.dataset.a; cat = ''; render(); } };
@@ -274,12 +274,12 @@ const listWord = (s) => groups(s).map((g) => (g.head ? `<p style="margin:6pt 0 2
 
 function openDetail(id) {
   const r = R.find((x) => x.id === id); if (!r) return;
-  $('det').innerHTML = `<div class="dh">${pic(r, true)}</div><h2>${esc(r.title)}</h2><div class="by">by.afh @dayitakama-chendayu</div>
+  $('det').innerHTML = `<div class="dh">${pic(r, true)}</div><h2>${esc(r.title)}</h2><div class="by">by.afh-nfs</div>
   <div class="meta">${r.cat ? `<span>${esc(r.cat)}</span>` : ''}${r.aud ? `<span>👤 ${esc(r.aud)}</span>` : ''}${r.time ? `<span>⏱ ${r.time} menit</span>` : ''}${r.serv ? `<span>🍽 ${r.serv} porsi</span>` : ''}</div>
   ${groups(r.ing).length ? `<h3>Bahan</h3>${listHtml(r.ing)}` : ''}
   ${groups(r.steps).length ? `<h3>Langkah</h3>${listHtml(r.steps)}` : ''}
   ${r.note ? `<h3>Catatan</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p>` : ''}
-  <p class="note" style="margin-top:14px">Diperbarui ${new Date(r.updated).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+  <p class="note" style="margin-top:14px">Diperbarui ${new Date(r.updated).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}<br><i>@dayitakama-chendayu</i></p>
   <div class="btns"><button class="b" id="dClose">Tutup</button><button class="b" id="dImg">🖼 Unduh gambar</button><button class="b d" id="dDel">Hapus</button><button class="b p" id="dEdit">Ubah</button></div>`;
   $('dClose').onclick = () => hide('ovDet');
   $('dImg').onclick = () => saveImage(r);
@@ -343,7 +343,7 @@ async function recipeImage(r) {
     // judul
     c.font = '800 46px ' + F; const tl = wrapLines(c, r.title, IW);
     tl.forEach((ln) => { if (!dry) { T('800 46px ' + F, '#12303B'); c.fillText(ln, PAD, y + 36); } y += 56; });
-    if (!dry) { T('400 22px ' + F, '#8a9a9c'); c.fillText('by.afh @dayitakama-chendayu', PAD, y + 12); }
+    if (!dry) { T('400 22px ' + F, '#8a9a9c'); c.fillText('by.afh-nfs', PAD, y + 12); }
     y += 36;
     const meta = [r.cat, r.aud, r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join('  •  ');
     if (meta) { c.font = '600 25px ' + F; wrapLines(c, meta, IW).forEach((ln) => { if (!dry) { T('600 25px ' + F, '#5D7A83'); c.fillText(ln, PAD, y + 24); } y += 36; }); }
@@ -363,8 +363,8 @@ async function recipeImage(r) {
     if (groups(r.steps).length) { head('Langkah'); block(r.steps); y += 10; }
     if (r.note) { head('Catatan'); c.font = '400 27px ' + F; wrapLines(c, r.note, IW).forEach((ln) => { if (!dry) { T('400 27px ' + F, '#12303B'); c.fillText(ln, PAD, y + 26); } y += 39; }); y += 10; }
     y += 14;
-    if (!dry) { c.fillStyle = '#CFE3E0'; c.fillRect(PAD, y, IW, 2); T('400 21px ' + F, '#8a9a9c'); c.fillText('PelabuhanRasa • Catatan Resep Masakan', PAD, y + 40); }
-    y += 70;
+    if (!dry) { c.fillStyle = '#CFE3E0'; c.fillRect(PAD, y, IW, 2); T('400 21px ' + F, '#8a9a9c'); c.fillText('PelabuhanRasa • Catatan Resep Masakan', PAD, y + 40); T('italic 400 21px ' + F, '#8a9a9c'); c.fillText('@dayitakama-chendayu', PAD, y + 70); }
+    y += 100;
     return { cv, h: y };
   };
   const H = mk(10, true).h, k = Math.min(2, Math.sqrt(12e6 / (W * H)));
@@ -567,7 +567,7 @@ $('bDoc').onclick = () => {
   sorted().forEach((r) => {
     const c = r.cat || 'Tanpa kategori';
     if (c !== last) { out += `<h1 style="color:#1E7F8C;page-break-before:${last ? 'always' : 'auto'}">${esc(c)}</h1>`; last = c; }
-    out += `<h2>${esc(r.title)}</h2><p style="color:#888888;font-size:10pt;margin:0 0 4pt 0"><i>by.afh @dayitakama-chendayu</i></p><p style="color:#666">${esc([r.aud, r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' | '))}</p>`
+    out += `<h2>${esc(r.title)}</h2><p style="color:#888888;font-size:10pt;margin:0 0 4pt 0"><i>by.afh-nfs</i></p><p style="color:#666">${esc([r.aud, r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' | '))}</p>`
       + (groups(r.ing).length ? `<h3>Bahan</h3>${listWord(r.ing)}` : '')
       + (groups(r.steps).length ? `<h3>Langkah</h3>${listWord(r.steps)}` : '')
       + (r.note ? `<p><i>Catatan: ${esc(r.note)}</i></p>` : '') + '<hr>';
