@@ -71,6 +71,7 @@ textarea{min-height:92px;resize:vertical}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
 .meta span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-size:13px}
 .sheet h3{margin:16px 0 6px;font-size:16px;color:var(--sea)}
+.sheet h4{margin:12px 0 4px;font-size:15px;color:var(--ink)}
 .sheet ul,.sheet ol{margin:0;padding-left:22px}.sheet li{margin:5px 0}
 .note{color:var(--mute);font-size:13px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:40;max-width:90%;text-align:center}
@@ -103,8 +104,9 @@ textarea{min-height:92px;resize:vertical}
   <label for="fAud">Untuk</label><select id="fAud"><option value="">Belum dipilih</option><option>Dewasa</option><option>Anak-Anak</option><option>Dewasa + Anak</option></select>
   <div class="row"><div><label for="fTime">Waktu (menit)</label><input id="fTime" type="number" min="0" inputmode="numeric"></div>
   <div><label for="fServ">Porsi</label><input id="fServ" type="number" min="0" inputmode="numeric"></div></div>
-  <label for="fIng">Bahan (satu per baris)</label><textarea id="fIng"></textarea>
-  <label for="fSteps">Langkah (satu per baris)</label><textarea id="fSteps"></textarea>
+  <label for="fIng">Bahan (satu per baris, nomor otomatis)</label><textarea id="fIng" placeholder="Bahan utama:&#10;Ayam 500 g&#10;Bawang putih 3 siung&#10;&#10;Bahan tambahan:&#10;Daun jeruk 3 lembar"></textarea>
+  <p class="note" style="margin:4px 0 0">Tidak perlu mengetik nomor. Baris yang diakhiri titik dua (:) menjadi sub-judul, dan nomor mulai dari 1 lagi di bawahnya.</p>
+  <label for="fSteps">Langkah (satu per baris, nomor otomatis)</label><textarea id="fSteps" placeholder="Menumis:&#10;Panaskan minyak&#10;Tumis bumbu sampai harum"></textarea>
   <label for="fNote">Catatan</label><textarea id="fNote" style="min-height:60px"></textarea>
   <label for="fFile">Foto (opsional)</label>
   <input id="fFile" type="file" accept="image/*">
@@ -256,13 +258,26 @@ $('q').oninput = (e) => { query = e.target.value; render(); };
 const show = (id) => $(id).classList.add('show'), hide = (id) => $(id).classList.remove('show');
 document.querySelectorAll('.ov').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o && o.id !== 'ovForm') o.classList.remove('show'); }));
 const lines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
+// Bahan/Langkah: baris berakhiran ":" jadi sub-judul, nomor mulai dari 1 lagi di bawahnya.
+// Nomor yang diketik sendiri (1. / 2) / - ) dibuang agar tidak dobel; "1.5 kg" tidak ikut terpotong.
+const groups = (s) => {
+  const out = [{ head: '', items: [] }];
+  lines(s).forEach((ln) => {
+    if (/:$/.test(ln)) { out.push({ head: ln.replace(/:$/, '').trim(), items: [] }); return; }
+    const t = ln.replace(/^(\d+\s*[.)](?!\d)|[-•*])\s*/, '').trim();
+    if (t) out[out.length - 1].items.push(t);
+  });
+  return out.filter((g) => g.head || g.items.length);
+};
+const listHtml = (s) => groups(s).map((g) => (g.head ? `<h4>${esc(g.head)}</h4>` : '') + (g.items.length ? `<ol>${g.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '')).join('');
+const listWord = (s) => groups(s).map((g) => (g.head ? `<p style="margin:6pt 0 2pt 0"><b>${esc(g.head)}:</b></p>` : '') + g.items.map((x, i) => `<p style="margin:0 0 2pt 14pt">${i + 1}. ${esc(x)}</p>`).join('')).join('');
 
 function openDetail(id) {
   const r = R.find((x) => x.id === id); if (!r) return;
   $('det').innerHTML = `<div class="dh">${pic(r, true)}</div><h2>${esc(r.title)}</h2><div class="by">by.afh @dayitakama-chendayu</div>
   <div class="meta">${r.cat ? `<span>${esc(r.cat)}</span>` : ''}${r.aud ? `<span>👤 ${esc(r.aud)}</span>` : ''}${r.time ? `<span>⏱ ${r.time} menit</span>` : ''}${r.serv ? `<span>🍽 ${r.serv} porsi</span>` : ''}</div>
-  ${lines(r.ing).length ? `<h3>Bahan</h3><ul>${lines(r.ing).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-  ${lines(r.steps).length ? `<h3>Langkah</h3><ol>${lines(r.steps).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
+  ${groups(r.ing).length ? `<h3>Bahan</h3>${listHtml(r.ing)}` : ''}
+  ${groups(r.steps).length ? `<h3>Langkah</h3>${listHtml(r.steps)}` : ''}
   ${r.note ? `<h3>Catatan</h3><p style="margin:0;white-space:pre-wrap">${esc(r.note)}</p>` : ''}
   <p class="note" style="margin-top:14px">Diperbarui ${new Date(r.updated).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
   <div class="btns"><button class="b" id="dClose">Tutup</button><button class="b" id="dImg">🖼 Unduh gambar</button><button class="b d" id="dDel">Hapus</button><button class="b p" id="dEdit">Ubah</button></div>`;
@@ -340,9 +355,12 @@ async function recipeImage(r) {
       ls.forEach((ln, j) => { if (!dry) { T('400 27px ' + F, '#12303B'); if (j === 0) { T(numbered ? '800 27px ' + F : '800 27px ' + F, '#1E7F8C'); c.fillText(lab, PAD, y + 26); T('400 27px ' + F, '#12303B'); } c.fillText(ln, PAD + ind, y + 26); } y += 39; });
       y += 8;
     });
-    const ing = lines(r.ing), st = lines(r.steps);
-    if (ing.length) { head('Bahan'); list(ing, false); y += 10; }
-    if (st.length) { head('Langkah'); list(st, true); y += 10; }
+    const block = (txt) => groups(txt).forEach((g) => {
+      if (g.head) { c.font = '800 28px ' + F; wrapLines(c, g.head + ':', IW).forEach((ln) => { if (!dry) { T('800 28px ' + F, '#12303B'); c.fillText(ln, PAD, y + 26); } y += 40; }); }
+      list(g.items, true); y += 6;
+    });
+    if (groups(r.ing).length) { head('Bahan'); block(r.ing); y += 10; }
+    if (groups(r.steps).length) { head('Langkah'); block(r.steps); y += 10; }
     if (r.note) { head('Catatan'); c.font = '400 27px ' + F; wrapLines(c, r.note, IW).forEach((ln) => { if (!dry) { T('400 27px ' + F, '#12303B'); c.fillText(ln, PAD, y + 26); } y += 39; }); y += 10; }
     y += 14;
     if (!dry) { c.fillStyle = '#CFE3E0'; c.fillRect(PAD, y, IW, 2); T('400 21px ' + F, '#8a9a9c'); c.fillText('PelabuhanRasa • Catatan Resep Masakan', PAD, y + 40); }
@@ -550,8 +568,8 @@ $('bDoc').onclick = () => {
     const c = r.cat || 'Tanpa kategori';
     if (c !== last) { out += `<h1 style="color:#1E7F8C;page-break-before:${last ? 'always' : 'auto'}">${esc(c)}</h1>`; last = c; }
     out += `<h2>${esc(r.title)}</h2><p style="color:#888888;font-size:10pt;margin:0 0 4pt 0"><i>by.afh @dayitakama-chendayu</i></p><p style="color:#666">${esc([r.aud, r.time ? r.time + ' menit' : '', r.serv ? r.serv + ' porsi' : ''].filter(Boolean).join(' | '))}</p>`
-      + (lines(r.ing).length ? `<h3>Bahan</h3><ul>${lines(r.ing).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
-      + (lines(r.steps).length ? `<h3>Langkah</h3><ol>${lines(r.steps).map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : '')
+      + (groups(r.ing).length ? `<h3>Bahan</h3>${listWord(r.ing)}` : '')
+      + (groups(r.steps).length ? `<h3>Langkah</h3>${listWord(r.steps)}` : '')
       + (r.note ? `<p><i>Catatan: ${esc(r.note)}</i></p>` : '') + '<hr>';
   });
   dl(`pelabuhanrasa-resep-${stamp()}.doc`, 'application/msword', `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Calibri,sans-serif}</style></head><body><h1 style="font-size:28pt">PelabuhanRasa</h1><p>Kumpulan resep, diunduh ${stamp()}</p>${out}</body></html>`);
