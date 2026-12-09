@@ -40,6 +40,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - **Tampilan**: di samping kolom cari ada tombol ▦ (ikon) dan ☰ (daftar baris: gambar kartun kecil, nama, dan kategori saja, tanpa bahan). Pilihan diingat di perangkat itu.
 - **Resep baru**: isi nama, kategori, bahan, langkah (satu per baris). Foto opsional dan hanya tampil di halaman detail; di daftar resep selalu tampil gambar kartun otomatis (dipilih dari kata di nama/kategori).
 - **Backup**: ⚙️ → Backup sekarang (pertama kali akan diminta login Google dan centang izin Drive). Setelah itu backup otomatis tiap ada perubahan.
+- **Unduh gambar**: buka sebuah resep → tombol 🖼 Unduh gambar (hasilnya PNG satu halaman resep).
 - **Unduh resep**: ⚙️ → Unduh semua resep (Excel) atau (Word). Excel: satu baris per resep; Word: dikelompokkan per kategori.
 - **Pulihkan** (HP/laptop baru): buka aplikasi → ⚙️ → Pulihkan dari Google Drive.
 - Tanpa Google: ⚙️ → Ekspor / Impor file `.json`.
@@ -49,10 +50,11 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 ## Catatan teknis
 - Data lokal ada di IndexedDB per perangkat/browser; HP dan laptop tidak sinkron otomatis, tapi bisa saling pulihkan lewat backup.
 - Foto dikecilkan maks. 1000 px (JPEG 75%). File backup: `pelabuhanrasa-backup.json`. Izin Google hanya `drive.file`.
-- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v11`).
+- Setelah mengubah file, naikkan versi `CACHE` di `sw.js` (mis. `pelabuhanrasa-v12`).
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.7.0: tombol "Unduh gambar" di halaman detail resep: resep disimpan sebagai gambar PNG (judul, foto/gambar kartun, bahan, langkah, catatan). Di HP, gambar bisa langsung dibagikan/disimpan ke Foto. Tulisan "by.afh" di unduhan Word dibuat lebih jelas.
 - 1.6.0: tulisan kecil "by.afh @dayitakama-chendayu" di bawah judul tiap resep (daftar, detail, dan unduhan Word).
 - 1.5.2: resep bertanda "Dewasa + Anak" otomatis ikut tampil saat memilih Dewasa maupun Anak-Anak (termasuk kategorinya).
 - 1.5.1: di halaman utama hanya tombol "Untuk" yang tampil dulu; deretan kategori muncul setelah salah satunya diklik (berisi kategori milik pilihan itu saja).
