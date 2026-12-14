@@ -27,7 +27,11 @@ main{max-width:980px;margin:0 auto;padding:14px}
 #vw{display:flex;flex:none;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
 #vw button{border:0;background:#fff;color:var(--mute);width:44px;height:44px;font-size:20px}
 #vw button.on{background:var(--sea);color:#fff}
-#q{flex:1;min-width:0;padding:13px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff}
+#qw{flex:1;min-width:0;position:relative;display:flex}
+#q::-webkit-search-cancel-button{-webkit-appearance:none}
+#qx{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:var(--line);color:var(--ink);padding:0;font-size:14px}
+#qx[hidden]{display:none}
+#q{flex:1;min-width:0;padding:13px 46px 13px 16px;border:2px solid var(--line);border-radius:16px;font:inherit;background:#fff}
 #q:focus,input:focus,textarea:focus,select:focus{outline:3px solid var(--buoy);border-color:var(--sea)}
 #audChips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0;scrollbar-width:none}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
@@ -111,7 +115,7 @@ textarea{min-height:92px;resize:vertical}
 <div id="banner">Ada resep yang belum dibackup. Ketuk untuk backup ke Google Drive.</div>
 <main>
   <div id="acct" class="note" style="display:none;margin:0 0 8px"></div>
-  <div id="bar"><input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…"><div id="vw" role="group" aria-label="Tampilan"><button id="vGrid" aria-label="Tampilan ikon" title="Ikon">▦</button><button id="vList" aria-label="Tampilan daftar baris" title="Daftar baris">☰</button></div></div>
+  <div id="bar"><div id="qw"><input id="q" type="search" placeholder="Cari resep, bahan, atau kategori…"><button type="button" id="qx" aria-label="Hapus pencarian" title="Hapus" hidden>✕</button></div><div id="vw" role="group" aria-label="Tampilan"><button id="vGrid" aria-label="Tampilan ikon" title="Ikon">▦</button><button id="vList" aria-label="Tampilan daftar baris" title="Daftar baris">☰</button></div></div>
   <div id="audChips" class="chips2"></div>
   <div id="chips"></div>
   <div id="grid"></div>
@@ -277,7 +281,8 @@ $('chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { cat 
 $('grid').onclick = (e) => { const b = e.target.closest('.card'); if (b) openDetail(b.dataset.id); };
 $('vGrid').onclick = () => { view = 'grid'; store.set('view', view); render(); };
 $('vList').onclick = () => { view = 'list'; store.set('view', view); render(); };
-$('q').oninput = (e) => { query = e.target.value; render(); };
+$('q').oninput = (e) => { query = e.target.value; $('qx').hidden = !query; render(); };
+$('qx').onclick = () => { $('q').value = query = ''; $('qx').hidden = true; render(); $('q').focus(); };
 
 /* ---------- Jendela ---------- */
 const show = (id) => $(id).classList.add('show'), hide = (id) => $(id).classList.remove('show');
