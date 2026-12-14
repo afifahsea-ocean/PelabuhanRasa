@@ -54,6 +54,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.10.1: tulisan di bawah judul resep menjadi "by ifaafi_afifah"; tulisan "@dayitakama-chendayu" menjadi "@pelabuhan_rasa". Data tidak diubah.
 - 1.10.0: Pengaturan dirapikan dan dikelompokkan (Cadangan Google Drive, Unduh semua resep, File cadangan, Keluar akun) dengan ikon garis; di halaman resep tombol Tutup jadi X di pojok gambar, Hapus jadi ikon tempat sampah, dan tombol Gambar/Ubah dibuat lebih kecil. Data tidak diubah.
 - 1.9.0: tulisan di bawah judul resep menjadi "by.afh-nfs"; di bawah "Diperbarui (tanggal)" ditambah "@dayitakama-chendayu" (miring), juga di bagian bawah gambar unduhan.
 - 1.8.0: Bahan dan Langkah bernomor otomatis (tidak perlu mengetik nomor). Baris yang diakhiri titik dua (:) jadi sub-judul (mis. "Bahan utama:", "Bahan tambahan:") dan nomor mulai dari 1 lagi di bawahnya. Berlaku di halaman detail, unduhan gambar, dan unduhan Word. Data lama tidak diubah.
