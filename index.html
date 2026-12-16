@@ -57,6 +57,7 @@ main{max-width:980px;margin:0 auto;padding:14px}
 #fab{position:fixed;right:max(18px,calc(50% - 470px));bottom:calc(env(safe-area-inset-bottom) + 20px);background:var(--coral);color:#fff;border:0;border-radius:99px;padding:15px 22px;font-weight:800;font-size:17px;box-shadow:0 6px 0 #D9564A}
 #fab:active{transform:translateY(3px);box-shadow:0 3px 0 #D9564A}
 #banner{display:none;background:var(--buoy);color:var(--navy);padding:10px 16px;text-align:center;font-weight:700;cursor:pointer}
+#ovAsk{z-index:50;align-items:center}#ovAsk .sheet{max-width:360px;border-radius:24px;padding:22px 20px 18px}#ovAsk h3{margin:0 0 8px;color:var(--ink);font-size:18px}#ovAsk p{margin:0 0 16px;white-space:pre-line;color:var(--ink)}#ovAsk .btns{margin-top:0}.b.d{background:var(--coral);border-color:var(--coral);color:#fff}
 .ov{position:fixed;inset:0;background:#12394A99;display:none;align-items:flex-end;justify-content:center;z-index:20}
 .ov.show{display:flex}
 .sheet{background:var(--foam);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
@@ -143,6 +144,7 @@ textarea{min-height:92px;resize:vertical}
 </div></div>
 
 <!-- Detail -->
+<div class="ov" id="ovAsk"><div class="sheet" role="alertdialog" aria-modal="true"><h3 id="askT"></h3><p id="askM"></p><div class="btns"><button class="b" id="askNo">Batal</button><button class="b d" id="askYes">Ya</button></div></div></div>
 <div class="ov" id="ovDet"><div class="sheet" id="det"></div></div>
 
 <!-- Pengaturan -->
@@ -285,6 +287,20 @@ $('q').oninput = (e) => { query = e.target.value; $('qx').hidden = !query; rende
 $('qx').onclick = () => { $('q').value = query = ''; $('qx').hidden = true; render(); $('q').focus(); };
 
 /* ---------- Jendela ---------- */
+function ask(title, msg, okText) {
+  return new Promise((res) => {
+    $('askT').textContent = title; $('askM').textContent = msg; $('askYes').textContent = okText || 'Ya';
+    const done = (v) => { hide('ovAsk'); $('askYes').onclick = $('askNo').onclick = $('ovAsk').onclick = null; res(v); };
+    $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false);
+    $('ovAsk').onclick = (e) => { if (e.target === $('ovAsk')) done(false); };
+    show('ovAsk'); $('askNo').focus();
+  });
+}
+// Konfirmasi dua tahap untuk aksi yang menghapus data
+async function askTwice(title, msg, okText) {
+  if (!(await ask(title, msg, 'Lanjut'))) return false;
+  return ask('Yakin? Tidak bisa dikembalikan', 'Ini langkah terakhir. Data yang dihapus tidak bisa dibatalkan.', okText || 'Ya, hapus');
+}
 const show = (id) => $(id).classList.add('show'), hide = (id) => $(id).classList.remove('show');
 document.querySelectorAll('.ov').forEach((o) => o.addEventListener('click', (e) => { if (e.target === o && o.id !== 'ovForm') o.classList.remove('show'); }));
 const lines = (s) => String(s || '').split('\n').map((x) => x.trim()).filter(Boolean);
@@ -314,7 +330,7 @@ function openDetail(id) {
   $('dClose').onclick = () => hide('ovDet');
   $('dImg').onclick = () => saveImage(r);
   $('dEdit').onclick = () => { hide('ovDet'); openForm(id); };
-  $('dDel').onclick = async () => { if (!confirm(`Hapus resep “${r.title}”?`)) return; await dbDel(id); hide('ovDet'); await load(); changed(); toast('Resep dihapus'); };
+  $('dDel').onclick = async () => { if (!(await askTwice('Hapus resep?', `Resep “${r.title}” akan dihapus.`, 'Ya, hapus resep'))) return; await dbDel(id); hide('ovDet'); await load(); changed(); toast('Resep dihapus'); };
   show('ovDet');
 }
 
@@ -431,7 +447,7 @@ function openForm(id) {
 }
 $('fab').onclick = () => openForm();
 $('fCancel').onclick = () => hide('ovForm');
-$('fRm').onclick = () => { setPhoto(''); $('fFile').value = ''; };
+$('fRm').onclick = async () => { if (!(await ask('Hapus foto?', 'Foto ini akan dilepas dari resep (berlaku setelah Simpan).', 'Ya, hapus foto'))) return; setPhoto(''); $('fFile').value = ''; };
 $('fFile').onchange = (e) => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(), url = URL.createObjectURL(f);
@@ -535,7 +551,7 @@ async function restore() {
 async function applyData(d, fromDrive) {
   if (!d || d.app !== 'pelabuhanrasa' || !Array.isArray(d.recipes)) { toast('File ini bukan backup PelabuhanRasa', 4000); return; }
   const warn = store.get('pending') ? '\n\nPerhatian: ada perubahan di HP yang belum dibackup dan akan hilang.' : '';
-  if (!confirm(`Pulihkan ${d.recipes.length} resep? Semua resep di HP ini akan diganti.` + warn)) return;
+  if (!(await askTwice('Pulihkan resep?', `Pulihkan ${d.recipes.length} resep? Semua resep di HP ini akan diganti.` + warn, 'Ya, ganti semua'))) return;
   await dbReplace(d.recipes); await load(); toast(`${d.recipes.length} resep dipulihkan ✓`);
 }
 function setPending(v) { store.set('pending', !!v); $('banner').style.display = v ? 'block' : 'none'; }

@@ -54,6 +54,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.12.0: konfirmasi ganda sebelum menghapus: hapus resep dan pulihkan backup (yang menggantikan semua resep) harus dikonfirmasi dua kali; hapus foto dikonfirmasi satu kali. Tombol Batal otomatis terpilih. Data tidak diubah.
 - 1.11.0: tombol ✕ di kolom pencarian untuk menghapus semua ketikan sekaligus. Data tidak diubah.
 - 1.10.1: tulisan di bawah judul resep menjadi "by ifaafi_afifah"; tulisan "@dayitakama-chendayu" menjadi "@pelabuhan_rasa". Data tidak diubah.
 - 1.10.0: Pengaturan dirapikan dan dikelompokkan (Cadangan Google Drive, Unduh semua resep, File cadangan, Keluar akun) dengan ikon garis; di halaman resep tombol Tutup jadi X di pojok gambar, Hapus jadi ikon tempat sampah, dan tombol Gambar/Ubah dibuat lebih kecil. Data tidak diubah.
