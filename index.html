@@ -49,7 +49,7 @@ main{max-width:980px;margin:0 auto;padding:14px}
 #grid.list .card .t{padding:0;min-width:0}
 #grid.list .card b,#grid.list .card span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #grid.list .card .art{flex:none;width:68px;border-radius:14px;overflow:hidden}
-.pic{aspect-ratio:4/3;width:100%;object-fit:cover;display:block}
+.pic{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block;background:var(--foam)}
 .art{aspect-ratio:4/3;display:grid;place-items:center;position:relative}
 .art svg{width:100%;height:100%;display:block}
 .empty{text-align:center;color:var(--mute);padding:48px 16px}
@@ -58,9 +58,8 @@ main{max-width:980px;margin:0 auto;padding:14px}
 #fab:active{transform:translateY(3px);box-shadow:0 3px 0 #D9564A}
 #banner{display:none;background:var(--buoy);color:var(--navy);padding:10px 16px;text-align:center;font-weight:700;cursor:pointer}
 #ovCrop{z-index:45;align-items:center}#ovCrop .sheet{max-width:460px;border-radius:24px;padding:16px 16px 16px}#ovCrop h3{margin:0 0 10px;color:var(--ink);font-size:18px}
-#cStage{position:relative;width:100%;aspect-ratio:4/3;background:#12303B;border-radius:12px;overflow:hidden;touch-action:none;cursor:grab}#cStage canvas{width:100%;height:100%;display:block}
-#cStage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:12px;box-shadow:inset 0 0 0 2px #ffffffb0;background:linear-gradient(#fff4,#fff4) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff4,#fff4) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff4,#fff4) 0 66.66%/100% 1px no-repeat}
-.zrow{display:flex;align-items:center;gap:10px;margin-top:12px}.zrow input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:var(--sea)}.zrow span{font-size:13px;color:var(--mute)}
+#cStage{position:relative;width:100%;aspect-ratio:1/1;max-height:54vh;background:#12303B;border-radius:12px;overflow:hidden;touch-action:none}#cStage canvas{width:100%;height:100%;display:block}
+.achips{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.achips button{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700}.achips button.on{background:var(--sea);border-color:var(--sea);color:#fff}
 #fAdj{display:none;margin-top:8px}
 #ovAsk{z-index:50;align-items:center}#ovAsk .sheet{max-width:360px;border-radius:24px;padding:22px 20px 18px}#ovAsk h3{margin:0 0 8px;color:var(--ink);font-size:18px}#ovAsk p{margin:0 0 16px;white-space:pre-line;color:var(--ink)}#ovAsk .btns{margin-top:0}.b.d{background:var(--coral);border-color:var(--coral);color:#fff}
 .ov{position:fixed;inset:0;background:#12394A99;display:none;align-items:flex-end;justify-content:center;z-index:20}
@@ -144,15 +143,15 @@ textarea{min-height:92px;resize:vertical}
   <label for="fFile">Foto (opsional)</label>
   <input id="fFile" type="file" accept="image/*">
   <img id="prev" alt=""><button class="b" id="fAdj" type="button">✂ Potong / atur foto</button>
-  <p class="note" id="photoNote">Foto tampil di halaman detail resep. Di daftar resep selalu tampil gambar kartun otomatis.</p>
+  <p class="note" id="photoNote">Foto tampil utuh di halaman detail resep, ukurannya bebas. Di daftar resep selalu tampil gambar kartun otomatis.</p>
   <div class="btns"><button class="b" id="fRm" style="display:none">Hapus foto</button><button class="b" id="fCancel">Batal</button><button class="b p" id="fSave">Simpan</button></div>
 </div></div>
 
 <!-- Detail -->
 <div class="ov" id="ovCrop"><div class="sheet" role="dialog" aria-modal="true"><h3>Atur foto</h3>
   <div id="cStage"><canvas id="cCv"></canvas></div>
-  <div class="zrow"><span>Kecil</span><input id="cZoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Perbesar"><span>Besar</span></div>
-  <p class="note" style="margin:8px 0 0">Geser foto untuk memilih bagian yang tampil. Cubit dua jari atau pakai slider untuk memperbesar. Bingkai 4:3 sama seperti tampilan di halaman resep.</p>
+  <div class="achips" id="cChips"><button type="button" data-r="0" class="on">Bebas</button><button type="button" data-r="1.3333333">4:3</button><button type="button" data-r="1">1:1</button><button type="button" data-r="1.7777778">16:9</button><button type="button" data-r="0.75">3:4</button></div>
+  <p class="note" style="margin:8px 0 0">Tarik titik di sudut atau sisi untuk memotong dan mengubah ukuran, geser kotak untuk memindahkan. Pilih rasio atau biarkan Bebas.</p>
   <div class="btns"><button class="b" id="cRot">↻ Putar</button><button class="b" id="cNo">Batal</button><button class="b p" id="cOk">Pakai foto</button></div>
 </div></div>
 <div class="ov" id="ovAsk"><div class="sheet" role="alertdialog" aria-modal="true"><h3 id="askT"></h3><p id="askM"></p><div class="btns"><button class="b" id="askNo">Batal</button><button class="b d" id="askYes">Ya</button></div></div></div>
@@ -169,6 +168,7 @@ textarea{min-height:92px;resize:vertical}
   </div>
   <div class="glab">Unduh semua resep</div>
   <div class="two"><button class="tile" id="bXls"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M8 11h8v7h-8z"/><path d="M8 15h8"/><path d="M11 11v7"/></svg>Excel</button><button class="tile" id="bDoc"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 12l1 5l2-4l2 4l1-5"/></svg>Word</button></div>
+  <div class="two" style="margin-top:8px"><button class="tile" id="bPhotos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M15 8h.01"/><path d="M4 15l4-4a3 3 0 0 1 4 0l5 5"/><path d="M14 14l1-1a3 3 0 0 1 4 0l2 2"/></svg>Foto (ZIP)</button></div>
   <div class="glab">File cadangan (tanpa Google)</div>
   <div class="two"><button class="tile" id="bExport"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M11.5 21h-4.5a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2h7l5 5v5m-5 6h7m-3-3l3 3l-3 3"/></svg>Ekspor</button><button class="tile" id="bImport"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M5 13v-8a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2h-5.5m-9.5-2h7m-3-3l3 3l-3 3"/></svg>Impor</button></div>
   <button class="out" id="bOut" style="display:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3"/><path d="M18 15l3-3"/></svg>Keluar dari akun Google</button>
@@ -389,10 +389,10 @@ async function recipeImage(r) {
     if (!dry) { c.fillStyle = '#1E7F8C'; c.fillRect(0, 0, W, 84); T('800 34px ' + F, '#ffffff'); c.fillText('PelabuhanRasa', PAD, 54); c.fillStyle = '#FFC53D'; c.beginPath(); c.arc(W - PAD - 10, 42, 10, 0, 7); c.fill(); }
     y = 84 + 36;
     // gambar
-    const HH = 400;
+    const HH = hero ? Math.max(240, Math.min(900, Math.round(IW * hero.height / hero.width))) : 400;
     if (!dry) {
       c.save(); rrect(c, PAD, y, IW, HH, 28); c.clip();
-      if (hero) { const k = Math.max(IW / hero.width, HH / hero.height), w = hero.width * k, h = hero.height * k; c.drawImage(hero, PAD + (IW - w) / 2, y + (HH - h) / 2, w, h); }
+      if (hero) { const k = Math.min(IW / hero.width, HH / hero.height), w = hero.width * k, h = hero.height * k; c.drawImage(hero, PAD + (IW - w) / 2, y + (HH - h) / 2, w, h); }
       else { const g = c.createLinearGradient(PAD, y, PAD + IW, y + HH); g.addColorStop(0, grad[0]); g.addColorStop(1, grad[1]); c.fillStyle = g; c.fillRect(PAD, y, IW, HH); if (art2) { const w = HH * 4 / 3; c.drawImage(art2, PAD + (IW - w) / 2, y, w, HH); } }
       c.restore();
     }
@@ -465,55 +465,89 @@ function openCrop(img) {
     const cap = Math.min(1, 2400 / Math.max(img.width, img.height));
     let src = document.createElement('canvas'); src.width = Math.round(img.width * cap); src.height = Math.round(img.height * cap);
     src.getContext('2d').drawImage(img, 0, 0, src.width, src.height);
-    let zoom = 1, ox = 0, oy = 0; const cv = $('cCv'), st = $('cStage'), ptr = new Map();
-    const geo = () => {
-      const W = st.clientWidth, H = st.clientHeight, base = Math.max(W / src.width, H / src.height), sc = base * zoom;
-      const mx = Math.max(0, (src.width * sc - W) / 2), my = Math.max(0, (src.height * sc - H) / 2);
-      ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
-      return { W, H, sc };
+    const cv = $('cCv'), st = $('cStage'), M = 18, MIN = 30, chips = [...document.querySelectorAll('#cChips button')];
+    let crop, ratio = 0, drag = null;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const fit = () => {
+      if (!ratio) { crop = { x: 0, y: 0, w: src.width, h: src.height }; return; }
+      const w = Math.min(src.width, src.height * ratio), h = w / ratio; crop = { x: (src.width - w) / 2, y: (src.height - h) / 2, w, h };
     };
+    const lay = () => { const W = st.clientWidth, H = st.clientHeight, ds = Math.min((W - 2 * M) / src.width, (H - 2 * M) / src.height); return { W, H, ds, ix: (W - src.width * ds) / 2, iy: (H - src.height * ds) / 2 }; };
+    const hs = (x, y, w, h) => [['tl', x, y], ['tr', x + w, y], ['bl', x, y + h], ['br', x + w, y + h], ['t', x + w / 2, y], ['b', x + w / 2, y + h], ['l', x, y + h / 2], ['r', x + w, y + h / 2]].map((a) => ({ k: a[0], px: a[1], py: a[2] }));
     const draw = () => {
-      const { W, H, sc } = geo(), d = window.devicePixelRatio || 1;
-      cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+      const L = lay(), d = window.devicePixelRatio || 1; cv.width = Math.round(L.W * d); cv.height = Math.round(L.H * d);
       const g = cv.getContext('2d'); g.scale(d, d);
-      g.drawImage(src, W / 2 + ox - src.width * sc / 2, H / 2 + oy - src.height * sc / 2, src.width * sc, src.height * sc);
+      const iw = src.width * L.ds, ih = src.height * L.ds; g.drawImage(src, L.ix, L.iy, iw, ih);
+      const x = L.ix + crop.x * L.ds, y = L.iy + crop.y * L.ds, w = crop.w * L.ds, h = crop.h * L.ds;
+      g.fillStyle = 'rgba(8,24,30,.6)';
+      g.fillRect(L.ix, L.iy, iw, y - L.iy); g.fillRect(L.ix, y + h, iw, L.iy + ih - (y + h)); g.fillRect(L.ix, y, x - L.ix, h); g.fillRect(x + w, y, L.ix + iw - (x + w), h);
+      g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1; g.beginPath();
+      for (let i = 1; i < 3; i++) { g.moveTo(x + w * i / 3, y); g.lineTo(x + w * i / 3, y + h); g.moveTo(x, y + h * i / 3); g.lineTo(x + w, y + h * i / 3); }
+      g.stroke(); g.fillStyle = '#fff'; g.strokeStyle = '#1E7F8C'; g.lineWidth = 2;
+      hs(x, y, w, h).forEach((p) => { g.beginPath(); g.arc(p.px, p.py, 8, 0, 7); g.fill(); g.stroke(); });
     };
-    const setZoom = (z) => { zoom = Math.max(1, Math.min(4, z)); $('cZoom').value = zoom; draw(); };
-    const down = (e) => { st.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); st.style.cursor = 'grabbing'; };
+    const resize = (k, px, py) => {
+      const s = drag.start, SW = src.width, SH = src.height; let l = s.x, t = s.y, r = s.x + s.w, b = s.y + s.h;
+      const hl = k.includes('l'), ht = k.includes('t');
+      if (!ratio) {
+        if (hl) l = clamp(px, 0, r - MIN); if (k.includes('r')) r = clamp(px, l + MIN, SW);
+        if (ht) t = clamp(py, 0, b - MIN); if (k.includes('b')) b = clamp(py, t + MIN, SH);
+      } else if (k.length === 2) {
+        const ax = hl ? r : l, ay = ht ? b : t, maxW = hl ? ax : SW - ax, maxH = ht ? ay : SH - ay;
+        const w = clamp(Math.max(Math.abs(px - ax), Math.abs(py - ay) * ratio), MIN, Math.max(MIN, Math.min(maxW, maxH * ratio))), h = w / ratio;
+        l = hl ? ax - w : ax; r = hl ? ax : ax + w; t = ht ? ay - h : ay; b = ht ? ay : ay + h;
+      } else if (k === 'l' || k === 'r') {
+        const ax = k === 'l' ? r : l, maxW = k === 'l' ? ax : SW - ax, cy = (t + b) / 2, maxH = 2 * Math.min(cy, SH - cy);
+        const w = clamp(Math.abs(px - ax), MIN, Math.max(MIN, Math.min(maxW, maxH * ratio))), h = w / ratio;
+        l = k === 'l' ? ax - w : ax; r = k === 'l' ? ax : ax + w; t = cy - h / 2; b = cy + h / 2;
+      } else {
+        const ay = k === 't' ? b : t, maxH = k === 't' ? ay : SH - ay, cx = (l + r) / 2, maxW = 2 * Math.min(cx, SW - cx), mh = MIN / ratio;
+        const h = clamp(Math.abs(py - ay), mh, Math.max(mh, Math.min(maxH, maxW / ratio))), w = h * ratio;
+        t = k === 't' ? ay - h : ay; b = k === 't' ? ay : ay + h; l = cx - w / 2; r = cx + w / 2;
+      }
+      crop = { x: l, y: t, w: r - l, h: b - t };
+    };
+    const pos = (e) => { const bx = st.getBoundingClientRect(); return { px: e.clientX - bx.left, py: e.clientY - bx.top }; };
+    const down = (e) => {
+      const L = lay(), { px, py } = pos(e), x = L.ix + crop.x * L.ds, y = L.iy + crop.y * L.ds, w = crop.w * L.ds, h = crop.h * L.ds;
+      let best = null, bd = 28;
+      hs(x, y, w, h).forEach((p) => { const dd = Math.hypot(px - p.px, py - p.py); if (dd < bd) { bd = dd; best = p.k; } });
+      if (!best && px >= x && px <= x + w && py >= y && py <= y + h) best = 'move';
+      if (!best) return;
+      st.setPointerCapture(e.pointerId); drag = { k: best, px, py, start: { ...crop } };
+    };
     const move = (e) => {
-      if (!ptr.has(e.pointerId)) return;
-      const prev = ptr.get(e.pointerId), pts = [...ptr.values()];
-      if (ptr.size === 2) {
-        const o = pts.find((q) => q !== prev), d0 = Math.hypot(prev.x - o.x, prev.y - o.y), d1 = Math.hypot(e.clientX - o.x, e.clientY - o.y);
-        ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (d0 > 0) setZoom(zoom * d1 / d0);
-      } else { ox += e.clientX - prev.x; oy += e.clientY - prev.y; ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); draw(); }
+      if (!drag) return; const L = lay(), { px, py } = pos(e);
+      if (drag.k === 'move') { const s = drag.start; crop = { x: clamp(s.x + (px - drag.px) / L.ds, 0, src.width - s.w), y: clamp(s.y + (py - drag.py) / L.ds, 0, src.height - s.h), w: s.w, h: s.h }; }
+      else resize(drag.k, (px - L.ix) / L.ds, (py - L.iy) / L.ds);
+      draw();
     };
-    const up = (e) => { ptr.delete(e.pointerId); if (!ptr.size) st.style.cursor = 'grab'; };
-    const wheel = (e) => { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); };
+    const up = () => { drag = null; };
+    const setRatio = (r) => { ratio = r; chips.forEach((c) => c.classList.toggle('on', parseFloat(c.dataset.r) === r)); fit(); draw(); };
     const rotate = () => {
       const n = document.createElement('canvas'); n.width = src.height; n.height = src.width;
       const g = n.getContext('2d'); g.translate(n.width / 2, n.height / 2); g.rotate(Math.PI / 2); g.drawImage(src, -src.width / 2, -src.height / 2);
-      src = n; ox = oy = 0; draw();
+      src = n; fit(); draw();
     };
     const finish = (ok) => {
       let out = null;
       if (ok) {
-        const { W, H, sc } = geo(), vw = W / sc, ow = Math.max(1, Math.round(Math.min(1000, vw))), oh = Math.round(ow * 3 / 4);
+        const k = Math.min(1, 1000 / Math.max(crop.w, crop.h)), ow = Math.max(1, Math.round(crop.w * k)), oh = Math.max(1, Math.round(crop.h * k));
         const c = document.createElement('canvas'); c.width = ow; c.height = oh;
-        const k = ow / W, g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, ow, oh);
-        g.drawImage(src, (W / 2 + ox - src.width * sc / 2) * k, (H / 2 + oy - src.height * sc / 2) * k, src.width * sc * k, src.height * sc * k);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, ow, oh); g.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, ow, oh);
         out = c.toDataURL('image/jpeg', 0.75);
       }
       hide('ovCrop');
-      st.onpointerdown = st.onpointermove = st.onpointerup = st.onpointercancel = st.onwheel = null;
-      $('cZoom').oninput = $('cRot').onclick = $('cOk').onclick = $('cNo').onclick = null; window.removeEventListener('resize', draw);
+      st.onpointerdown = st.onpointermove = st.onpointerup = st.onpointercancel = null;
+      chips.forEach((c) => { c.onclick = null; }); $('cRot').onclick = $('cOk').onclick = $('cNo').onclick = null; window.removeEventListener('resize', draw);
       res(out);
     };
-    st.onpointerdown = down; st.onpointermove = move; st.onpointerup = up; st.onpointercancel = up; st.onwheel = wheel;
-    $('cZoom').oninput = (e) => setZoom(parseFloat(e.target.value));
+    st.onpointerdown = down; st.onpointermove = move; st.onpointerup = up; st.onpointercancel = up;
+    chips.forEach((c) => { c.onclick = () => setRatio(parseFloat(c.dataset.r)); });
     $('cRot').onclick = rotate; $('cOk').onclick = () => finish(true); $('cNo').onclick = () => finish(false);
     window.addEventListener('resize', draw);
-    $('cZoom').value = 1; show('ovCrop'); draw();
+    show('ovCrop'); setRatio(0);
   });
 }
 async function cropFrom(url, revoke) {
@@ -753,6 +787,23 @@ $('bXls').onclick = async () => {
     dlBlob(`pelabuhanrasa-resep-${stamp()}.xlsx`, makeZip(files, MIME_X));
     toast(media.length ? `Excel diunduh ✓ (${media.length} foto)` : 'Excel diunduh ✓');
   } catch (e) { console.error(e); toast('Gagal membuat Excel'); }
+};
+
+/* ----- Foto semua resep (ZIP, satu folder, nama file = judul resep) ----- */
+$('bPhotos').onclick = async () => {
+  toast('Menyiapkan foto…', 8000);
+  try {
+    const list = sorted(), infos = await Promise.all(list.map(photoInfo)), used = new Map(), files = [];
+    list.forEach((r, k) => {
+      const inf = infos[k]; if (!inf) return;
+      const base = String(r.title || 'resep').replace(/[\\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 80) || 'resep';
+      const key = base.toLowerCase(), n = (used.get(key) || 0) + 1; used.set(key, n);
+      files.push({ name: `foto-resep/${base}${n > 1 ? ' (' + n + ')' : ''}.${inf.ext}`, data: inf.bytes });
+    });
+    if (!files.length) { toast('Belum ada resep yang punya foto'); return; }
+    dlBlob(`pelabuhanrasa-foto-${stamp()}.zip`, makeZip(files, 'application/zip'));
+    toast(`${files.length} foto diunduh ✓`);
+  } catch (e) { console.error(e); toast('Gagal membuat ZIP foto'); }
 };
 
 /* ----- Word ----- */
