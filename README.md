@@ -44,7 +44,7 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - **Unduh resep**: ⚙️ → Unduh semua resep (Excel) atau (Word). Excel: satu baris per resep; Word: dikelompokkan per kategori.
 - **Pulihkan** (HP/laptop baru): buka aplikasi → ⚙️ → Pulihkan dari Google Drive.
 - Tanpa Google: ⚙️ → Ekspor / Impor file `.json`.
-- **Unduh semua resep**: ⚙️ → Excel (.xls) atau Word (.doc), tanpa foto; bisa dipakai tanpa internet.
+- **Unduh semua resep**: ⚙️ → Excel (.xlsx) atau Word (.docx), sudah termasuk foto yang diunggah; bisa dipakai tanpa internet.
 - **Email akun Google** yang tersambung tampil di halaman utama dan di Pengaturan; tombol "Keluar dari akun Google" memutuskan sambungan.
 
 ## Catatan teknis
@@ -54,6 +54,8 @@ backup & pulihkan lewat Google Drive. Bisa dibuka di HP (dipasang di Layar Utama
 - Jika nama repository bukan `pelabuhanrasa`, ganti redirect URI di Google Cloud sesuai alamat barunya.
 
 ## Riwayat versi
+- 1.14.0: unduhan Excel dan Word sekarang berupa file asli (.xlsx dan .docx) dan menyertakan foto yang diunggah (gambar kartun otomatis tidak ikut). Excel: kolom Foto di paling kiri; Word: foto di bawah judul tiap resep. Resep tanpa foto tetap seperti biasa. Data tidak diubah.
+- 1.13.0: saat memilih foto muncul layar "Atur foto": foto bisa digeser, diperbesar (slider atau cubit dua jari), dan diputar, dengan bingkai 4:3 seperti tampilan di halaman resep. Foto yang sudah ada bisa diatur lagi lewat tombol "Potong / atur foto" di form. Data tidak diubah.
 - 1.12.0: konfirmasi ganda sebelum menghapus: hapus resep dan pulihkan backup (yang menggantikan semua resep) harus dikonfirmasi dua kali; hapus foto dikonfirmasi satu kali. Tombol Batal otomatis terpilih. Data tidak diubah.
 - 1.11.0: tombol ✕ di kolom pencarian untuk menghapus semua ketikan sekaligus. Data tidak diubah.
 - 1.10.1: tulisan di bawah judul resep menjadi "by ifaafi_afifah"; tulisan "@dayitakama-chendayu" menjadi "@pelabuhan_rasa". Data tidak diubah.
